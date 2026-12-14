@@ -1,0 +1,731 @@
+\documentclass[10pt,handout]{beamer}
+\usetheme[colortheme = paper, background=dark, block=fill, progressbar=foot]{moloch}
+\usefonttheme{serif}
+
+%packages
+\usepackage[T1]{fontenc}
+\usepackage{mlmodern}
+\usepackage{mathtools}
+\usepackage{thmtools}   
+\usepackage{bm}              
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\tikzset{short/.style={}}
+\usetikzlibrary{decorations.markings,arrows}
+\usetikzlibrary{calc,shapes.multipart,decorations.pathreplacing}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\usepackage{graphicx}
+\usepackage{svg}
+\usetikzlibrary{matrix}
+\usepackage{animate}
+\addbibresource{references.bib}
+\graphicspath{ {image/} }
+\numberwithin{theorem}{section}
+% Source - https://tex.stackexchange.com/a/3571
+% Posted by ofer
+% Retrieved 2026-11-23, License - CC BY-SA 2.5
+
+\usepackage{hyperref}
+\hypersetup{citecolor=DeepPink4}
+\hypersetup{linkcolor=DarkRed}
+\hypersetup{urlcolor=DarkBlue}
+
+% DARK MODE COLOURS FROM OBSIDIAN
+\definecolor{pfcol}{RGB}{255,255,255}
+\definecolor{procol}{RGB}{50, 200, 255}
+\definecolor{thmcol}{RGB}{255, 100, 0}
+\definecolor{lemcol}{RGB}{240, 200, 255}
+\definecolor{corcol}{RGB}{255, 200, 100}
+\definecolor{defcol}{RGB}{0, 200, 120}
+\definecolor{qncol}{RGB}{80, 255, 250}
+
+\newcounter{qn}
+\resetcounteronoverlays{qn}
+
+\makeatletter
+\newenvironment<>{mytheorem}[1][]
+  {\par\medskip \textcolor{thmcol}{\upshape\textbf{Theorem\@addpunct{.}}} \if\relax\detokenize{#1}\relax \else (#1)\fi \itshape}
+  {\par\medskip}
+\newenvironment<>{myproof}[1][]{%
+  \par\medskip
+  \def\insertproofname{\if\relax\detokenize{#1}\relax Proof\else #1\fi.}%
+  \textcolor{pfcol}{\textit{\insertproofname}}\ }
+{\only<+->{\unskip\nobreak\hfill$\square$}\par\medskip}
+\newenvironment<>{myproposition}[1][]
+  {\par\medskip \textcolor{procol}{\upshape\textbf{Proposition\@addpunct{.}}} \itshape}
+  {\par\medskip}
+\renewenvironment<>{mycorollary}[1][]
+  {\par\medskip \textcolor{corcol}{\upshape \textbf{Corollary\@addpunct{.}}} }
+  {\par\medskip}
+\newenvironment<>{mydefinition}[1][]
+  {\par\medskip \textcolor{defcol}{\upshape\textbf{Definition\@addpunct{.}}} }
+  {\par\medskip}
+\newenvironment<>{myexercise}[1][]
+  {\par\medskip \textcolor{qncol}{\upshape\textbf{Exercise\@addpunct{.}}} }
+  {\par\medskip}
+\newenvironment<>{myquestion}[1][]
+  {\par\medskip \refstepcounter{qn} \textcolor{qncol}{\upshape\textbf{Question~\arabic{qn}\@addpunct{.}}} }
+  {\par\medskip}
+\makeatother
+
+\renewenvironment{proof}[1][]{\begin{myproof}[#1]}{\end{myproof}}
+\renewenvironment{theorem}[1][]{\begin{mytheorem}[#1]}{\end{mytheorem}}
+\newenvironment{proposition}[1][]{\begin{myproposition}[#1]}{\end{myproposition}}
+\renewenvironment{definition}[1][]{\begin{mydefinition}[#1]}{\end{mydefinition}}
+\newenvironment{question}[1][]{\begin{myquestion}[#1]}{\end{myquestion}}
+\renewenvironment{corollary}[1][]{\begin{mycorollary}[#1]}{\end{mycorollary}}
+
+\makeatletter
+\newcommand{\Pause}[1][]{\unless\ifmeasuring@\relax\pause[#1]\fi}
+\makeatother
+
+\molochcolors{
+  standout fg = normal text.fg,
+  standout bg = normal text.bg
+}
+
+\title {Homotopy Groups}
+\subtitle{\texttt{Algebraic Topology | UDGRP Winter 2026}}
+\date{\today}
+
+\begin{document}
+\maketitle 
+\newpage
+\begin{frame}
+\frametitle{Contents}
+\tableofcontents
+\end{frame}
+\newpage
+
+
+
+
+
+\section{Some Reminders}
+
+
+
+\begin{frame}
+\frametitle{Group objects}
+Recall the following from the exercises.\pause
+\vspace{.5cm}
+
+\begin{definition}
+A \textit{group object} is an object $G\in\mathcal{C}$ with maps $\mu: G\times G\to G$, $e: G\to G$, and $\iota: G\to G$ such that the following diagrams commute:
+\pause
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tikzcd}[ampersand replacement = \&, scale = 1]
+	G \& {G\times G} \& G \& G \& {G\times G} \& G \\ 
+	{G\times G\times G} \& \& {G\times G} \& G \& {G\times G} \& G \\
+	                    \& \&             \&   \&             \&   \\
+	{G\times G} \&\& G \& G \& {G\times G} \& G
+	\arrow["{(e,\mathrm{id})}"', from=1-1, to=1-2]
+	\arrow["{\mathrm{id}}", bend left, from=1-1, to=1-3]
+	\arrow["\mu"', from=1-2, to=1-3]
+	\arrow["{(\mathrm{id},e)}"', from=1-4, to=1-5]
+	\arrow["{\mathrm{id}}", bend left, from=1-4, to=1-6]
+	\arrow["\mu"', from=1-5, to=1-6]
+	\arrow["{\mu\times\mathrm{id}}"', from=2-1, to=2-3]
+	\arrow["{\mathrm{id}\times \mu}", from=2-1, to=4-1]
+	\arrow["\mu"', from=2-3, to=4-3]
+	\arrow["{(\mathrm{id},\iota)}", from=2-4, to=2-5]
+	\arrow["e"', bend right, from=2-4, to=2-6]
+	\arrow["\mu", from=2-5, to=2-6]
+	\arrow["\mu", from=4-1, to=4-3]
+	\arrow["{(\iota,\mathrm{id})}"', from=4-4, to=4-5]
+	\arrow["e", bend left, from=4-4, to=4-6]
+	\arrow["\mu"', from=4-5, to=4-6]
+\end{tikzcd}
+}
+\end{figure}
+\end{definition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Cogroup objects}
+Recall the following from the exercises.
+\vspace{.5cm}
+
+\begin{definition}
+A \textit{cogroup object} is an object $K\in\mathcal{C}$ with maps $\nu: K\to K\amalg K$, $\lambda: K\to K$, and $\eta: K\to K$ such that the following diagrams commute: \pause
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tikzcd}[ampersand replacement = \&, scale = 1]
+	K \& {K\amalg K} \& K \& K \& {K\amalg K} \& K \\ 
+	K \& \& {K\amalg K} \& K \& {K\amalg K} \& K \\
+	                    \& \&             \&   \&             \&   \\
+	{K\amalg K} \&\& {K\amalg K\amalg K} \& K \& {K\amalg K} \& K
+	\arrow["{[\lambda,\mathrm{id}]}"', from=1-2, to=1-3]
+	\arrow["{\mathrm{id}}", bend left, from=1-1, to=1-3]
+	\arrow["\nu"', from=1-1, to=1-2]
+	\arrow["{[\mathrm{id},\lambda]}"', from=1-5, to=1-6]
+	\arrow["{\mathrm{id}}", bend left, from=1-4, to=1-6]
+	\arrow["\nu"', from=1-4, to=1-5]
+	\arrow["\nu\:\amalg\:\mathrm{id}", from=4-1, to=4-3]
+	\arrow["\mathrm{id}\;\amalg\; \nu"', from=2-3, to=4-3]
+	\arrow["\nu", from=2-1, to=4-1]
+	\arrow["{[\mathrm{id},\eta]}", from=2-5, to=2-6]
+	\arrow["\lambda"', bend right, from=2-4, to=2-6]
+	\arrow["\nu", from=2-4, to=2-5]
+	\arrow["\nu"', from=2-1, to=2-3]
+	\arrow["{[\eta,\mathrm{id}]}"', from=4-5, to=4-6]
+	\arrow["\lambda", bend left, from=4-4, to=4-6]
+	\arrow["\nu"', from=4-4, to=4-5]
+\end{tikzcd}
+}
+\end{figure}
+\end{definition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Group-valued functors}
+\begin{proposition}
+Let $G\in\mathcal{C}$ be a group object. For any $X\in\mathcal{C}$, $\mathrm{Hom}_\mathcal{C}(X,G)$ is a group\only<1|handout:0>{.}\pause
+, and for $f:X\to Y$, the corresponding function $$f^\ast : \mathrm{Hom}_\mathcal{C}(Y,G)\to \mathrm{Hom}_\mathcal{C}(X,G)$$ is a group homomorphism. \pause
+
+Consequently, the functor $\mathrm{Hom}_\mathcal{C}(-,G)$ is a $\mathsf{Grp}$-valued contravariant functor.\pause
+\vspace{.5cm}
+
+Let $K\in\mathcal{C}$ be a cogroup object. For any $X\in\mathcal{C}$, $\mathrm{Hom}_\mathcal{C}(K,X)$ is a group\only<4|handout:0>{.}\pause
+, and for $f:X\to Y$, the corresponding function $$f_\ast:\mathrm{Hom}_\mathcal{C}(K,X)\to \mathrm{Hom}_\mathcal{C}(K,Y)$$ is a group homomorphism.\pause
+
+Consequently, the functor $\mathrm{Hom}_\mathcal{C}(K,-)$ is a $\mathsf{Grp}$-valued covariant functor.
+\end{proposition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+Where this leads us:
+\begin{itemize}
+\item To tackle the homotopy classification problem using group invariants.\pause
+\item Using group objects (topological groups, etc.) gives us contravariant invariants.\pause
+\item To obtain covariant (representable) invariants, we need to find cogroups in topological categories.\pause
+\end{itemize}
+\vspace{.5cm}
+
+Narrowing issues:
+\begin{itemize}
+\item The only cogroup object in $\mathsf{Set}$ is $\emptyset$. (\textit{Why?})\pause
+\item Same holds for $\mathsf{Top}$ and $\mathsf{hTop}$ (for the same reason).\pause
+\item Even $\mathsf{Top}_\ast$ has no non-trivial cogroups. (\textit{Which is the trivial one?})\pause
+\item We find cogroups in $\mathsf{hTop}_\ast$.
+\end{itemize}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Suspensions}
+
+
+\begin{frame}
+\frametitle{The Circle}
+Recall the construction of the fundamental group. Two pointed maps $\alpha,\beta: \mathbb{S}^1 \to X$ gives us a unique map $[\alpha, \beta] : \mathbb{S}^1\vee \mathbb{S}^1 \to X$. \pause 
+Since the concatenation $\alpha \ast \beta : \mathbb{S}^1\to X$ is a map such that it first traverses $\alpha$ and then $\beta$, this can be captured by a single map $\mathbb{S}^1\to \mathbb{S}^1\vee \mathbb{S}^1$.  \pause
+\begin{columns}
+\column{0.6\textwidth}
+\begin{question}
+What map $\mathbb{S}^1\to \mathbb{S}^1\vee \mathbb{S}^1$ makes this diagram commute?
+\end{question}
+\column{0.4\textwidth}
+\begin{figure}
+\resizebox{1\linewidth}{!}{
+\begin{tikzcd}[ampersand replacement = \&]
+	{\mathbb{S}^1} \& {\mathbb{S}^1\vee \mathbb{S}^1} \\
+	\& X
+	\arrow["{?}", dotted, from=1-1, to=1-2]
+	\arrow["{\alpha\ast\beta}"', from=1-1, to=2-2]
+	\arrow["{[\alpha,\beta]}", from=1-2, to=2-2]
+\end{tikzcd}
+}
+\end{figure}
+\end{columns}
+\pause
+\vspace{.5cm}
+
+This hints that the circle is our first example of a cogroup in $\mathsf{hTop}_\ast$.
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Reduced Suspensions}
+\begin{columns}
+\column{0.5\textwidth}
+Recall the suspension construction in $\mathsf{Top}$.
+$$ S(X) \coloneqq X\times I/\{ X\times 0, X\times 1\}. $$
+\pause
+\begin{figure}
+\includegraphics[scale=0.2]{SX.png}
+\caption{Suspension $SX$}
+\label{fig1}
+\end{figure}
+\pause
+\column{0.5\textwidth}
+Similar construction holds in $\mathsf{Top}_\ast$.
+\only<3|handout:0>{$$ \Sigma (X,x_0) \coloneqq X\times \mathbb{S}^1/X\vee \mathbb{S}^1.$$}
+\pause
+\begin{align*}
+\Sigma (X,x_0) &\coloneqq X\times \mathbb{S}^1/X\vee \mathbb{S}^1 \\ & = S(X)/x_0\times I.
+\end{align*}
+\begin{figure}
+\includegraphics[scale=0.07]{redsus.png}
+\caption{Reduced Suspension $\Sigma X$}
+\label{fig2}
+\end{figure}
+\end{columns}
+\pause
+\begin{question}
+What is the base-point in $\Sigma(X,x_0)$?
+\end{question}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Cogroup Structure}
+The comultiplication $\nu: \Sigma X\to \Sigma X\vee \Sigma X$ on a suspension is given by $$ \nu (x,t) \coloneqq \begin{cases} (x,2t) & \text{if } t\leq 1/2 \\ (x,2t-1) & \text{if } t\geq 1/2 \end{cases}$$
+where the two lines go to the two different "lobes". \pause
+\begin{figure}
+\resizebox{0.7\linewidth}{!}{
+\includegraphics[scale=1]{comult.png}
+}
+\caption{Pinching the Suspension}
+\label{fig3}
+\end{figure}
+\pause
+The coinverse map $\eta: \Sigma X\to \Sigma X$ given by $\eta (x,t) = (x,1-t)$. The counit map is trivial. 
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}[standout]
+\frametitle{Cogroup Structure of $\mathbb{S}^2$}
+See the \href{https://www.desmos.com/3d/5q81azq7vi}{Desmos animation}!
+\pause
+\vspace{1cm}
+
+Homotopy groups: $$\pi_n \coloneqq \mathrm{Hom}_{\mathsf{hTop}_\ast}(\mathbb{S}^n,-) : \mathsf{hTop}_\ast\to \mathsf{Grp}. $$
+\pause
+
+\only<3|handout:0>{
+
+\vfill
+
+\small{\texttt{Send the GIF for celebration}}}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Weak Homotopy Equivalence}
+\begin{definition}
+A \textit{weak homotopy equivalence} is a pointed map $f:X\to Y$ such that $\pi_nf: \pi_n(X)\to\pi_n(Y)$ is an isomorphism for all $n\in \mathbb{N}$. \pause Two pointed spaces $(X,x_0)$ and $(Y,y_0)$ are \textit{weakly homotopic} if there is a weak homotopy equivalence between them.
+\end{definition}
+\pause
+\begin{question}
+Is it true that $(X,x_0)$ and $(Y,y_0)$ are weakly homotopic if $\pi_n (X,x_0)\cong \pi_n (Y,y_0)$ for all $n\in \mathbb{N}$?
+\end{question}
+\pause
+\begin{theorem}[Whitehead, 1949]
+If $X$ and $Y$ are CW complexes and $f:X\to Y$ is a weak homotopy equivalence then $f$ is a homotopy equivalence.
+\end{theorem}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Suspensions and Loop Spaces}
+
+\begin{frame}
+\frametitle{Iterated Suspensions}
+
+
+\begin{center}
+        \boxed{\textit{What happens when we keep suspending a space?}}
+\end{center}
+\pause
+\vspace{1cm}
+
+There are two natural comultiplications that can be defined on $\Sigma^2X$:
+\begin{enumerate}
+\item The suspension comultiplication $\nu_1 : \Sigma(\Sigma X)\to \Sigma(\Sigma X)\vee\Sigma(\Sigma X)$.\pause
+\item The suspension of the existing comultiplication $$\nu_2\coloneqq \Sigma\nu : \Sigma(\Sigma X)\to \Sigma(\Sigma X)\vee\Sigma(\Sigma X).$$
+\end{enumerate}
+\pause
+
+These two satisfy this very convenient condition: 
+\begin{proposition}
+Given the maps $\nu_1$ and $\nu_2$ as described above,
+$$  (\nu_2\vee \nu_2)\circ\nu_1 \simeq (\nu_1\vee \nu_1)\circ\nu_2. $$
+\end{proposition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Iterated Suspensions}
+\begin{proposition}
+Given the maps $\nu_1$ and $\nu_2$ as described above,
+$$  (\nu_2\vee \nu_2)\circ\nu_1 \simeq (\nu_1\vee \nu_1)\circ\nu_2. $$
+\end{proposition}
+
+\begin{proof}
+Just compute. 
+\scalebox{0.8}{\parbox{1\linewidth}{
+\begin{align*}
+(\nu_{2}\vee \nu_{2}) \circ \nu_{1}(x,t,s) &  =\Pause\begin{cases}  \nu_{2}(x,t,2s)  & \text{if }s\leq \frac{1}{2} \\ \nu_{2}(x,t,2s-1)  & \text{if }s\geq \frac{1}{2}  \end{cases}\Pause = \begin{cases}  \Sigma\nu(x,t,2s)  & \text{if }s\leq \frac{1}{2} \\ \Sigma\nu(x,t,2s-1)  & \text{if }s\geq \frac{1}{2}  \end{cases}  \\ \Pause
+ & = \begin{cases}  \nu(x,t,2s)  & \text{if }s\leq \frac{1}{2} \\ \nu(x,t,2s-1)  & \text{if }s\geq \frac{1}{2}  \end{cases} \Pause = \begin{cases} (x,2t,2s)  & \text{if }t\leq \frac{1}{2},s\leq \frac{1}{2} \\ (x,2t-1,2s)  & \text{if }t\geq \frac{1}{2},s\leq \frac{1}{2} \\ (x,2t,2s-1)  & \text{if }t\leq \frac{1}{2},s\geq \frac{1}{2} \\ (x,2t-1,2s-1)  & \text{if }t\geq \frac{1}{2},s\geq \frac{1}{2}  \end{cases} \\ \Pause
+ & = \begin{cases}  \nu_{1}(x,2t,s)  & \text{if }t\leq \frac{1}{2} \\ \nu_{1}(x,2t-1,s)  & \text{if }t\geq \frac{1}{2}  \end{cases} \Pause = (\nu_{1}\vee \nu_{1}) \circ \nu_{2}(x,t,s)
+\end{align*}
+}}
+
+\end{proof}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Eckmann-Hilton Argument}
+\begin{proposition}
+Given two unital operations $\ast,\circ : G\times G\to G$ with the same unit element, such that the interchange law $$(x\ast y)\circ(x'\ast y')=(x\circ x')\cdot(y\circ y')$$
+holds, the two operations are equal and commutative.
+\end{proposition}
+\pause
+\begin{proof}
+For all $x,y\in G$, we have
+\begin{align*}
+x\circ y &  = (x\ast e)\circ (e\ast y) = (x\circ e)\ast(e\circ y) = x\ast y\Pause
+,\text{ and} \\ 
+x\ast y  & = (e\ast x) \ast (y\ast e) = (e\ast y)\ast (x\ast e) = y\ast x. 
+\end{align*}
+\end{proof}
+\pause
+\begin{corollary}
+If $A\in\mathcal{C}$ is a cogroup and $B\in\mathcal{C}$ is a group, then the two group structures on $\mathrm{Hom}_\mathcal{C}(A,B)$ are the same and are Abelian.
+\end{corollary}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Loop Spaces}
+\begin{definition}
+Given a pointed space $(X,x_0)$, the \textit{loop space} $\Omega X$ is defined to be the pointed space $\mathrm{Hom}_\ast(\mathbb{S}^1, X)$ topologised with the compact-open topology.
+\end{definition}
+\pause
+
+We immediately see that this is a homotopy group object. In fact, picking any point in $\Omega X$ (upto homotopy) is equivalent to choosing a loop $\mathbb{S}^1\to X$ upto homotopy. \pause That is, $$ \mathrm{Hom}_\mathsf{h}(\mathbb{S}^0,\Omega X) \cong \mathrm{Hom}_\mathsf{h}(\mathbb{S}^1, X)=\mathrm{Hom}_\mathsf{h}(\Sigma\mathbb{S}^0, X). $$
+\pause
+Does this hold for all spaces? \pause 
+\begin{theorem}
+For all pointed spaces $X,Y\in \mathsf{Top}_\ast$, we have $$ \mathrm{Hom}_\mathsf{h}(\Sigma X, Y) \cong_{X,Y} \mathrm{Hom}_\mathsf{h}(X,\Omega Y).$$
+\end{theorem}
+\pause
+The adjunction is given purely by currying: the map $(x,t)\mapsto y$ is sent to the map $x\mapsto (t\mapsto y)$.
+\pause
+\begin{question}
+Why does the codomain match in $x\mapsto (t\mapsto y)$?
+\end{question}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Loop-Suspension Adjunction}
+Since $\langle \Sigma X,\Sigma X \rangle\cong\langle X,\Omega\Sigma X \rangle$, the identity map on the left is sent to $x\mapsto(t\mapsto[x,t])$. \pause This is the \textit{counit map} $\varepsilon_{X}: X\mapsto \Omega\Sigma X$. \pause
+
+Since $\langle \Omega X,\Omega X \rangle\cong\langle \Sigma\Omega X,X \rangle$, the identity map on the left is sent to $[\gamma,t]\mapsto \gamma(t)$. \pause This is the \textit{unit map} $\eta_{X}: \Sigma \Omega X\to X$. \pause
+
+\begin{corollary}
+There are many corollaries of $\Sigma \dashv \Omega$. \pause
+\begin{enumerate}
+\item $\pi_n (X) \cong \pi_{n-1} (\Omega X)\cong\pi_{n+1}(\Sigma	X)$ for all $n\in \mathbb{N}$.\pause
+\item Suspensions distribute over wedge sums and other colimits. $$ \Sigma \bigvee_{i\in I} X_i \cong \bigvee_{i\in I} \Sigma X_i. $$ \pause
+\item Loop spaces distribute over products, joins, and other limits. $$ \Omega \prod_{i\in I}X_i \cong \prod_{i\in I} \Omega X_i. $$
+\item (Freudenthal Suspension Theorem) If $X$ is $(n-1)$-connected then the suspension homomorphism $\Sigma_\ast: \pi_{i-1} (X) \to \pi_{i}(\Sigma	X)$ is an isomorphism for $i< 2n$ and is surjective for $i=2n$.
+\end{enumerate}
+\end{corollary}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Image Credits}
+All pictures used in the slides are either collected from \textbf{human sources} or created using \textbf{human-made tools}.
+\vspace{1cm}
+\begin{itemize}
+\item Figure \ref{fig1} was taken from \href{https://commons.wikimedia.org/wiki/File:Suspension.svg}{\texttt{wikimedia commons}}.
+\item Figure \ref{fig2} and \ref{fig3} were taken from \href{https://www.google.co.in/books/edition/Algebraic_Topology/iKx3BQAAQBAJ}{Spanier's \textit{Algebraic Topology}}.
+\item I made the \href{https://www.desmos.com/3d/5q81azq7vi}{Desmos animation}.
+\end{itemize}
+\end{frame}
+
+
+
+
+\begin{frame}[standout]
+\textbf{\texttt{Questions?}}
+\end{frame}
+\end{document}

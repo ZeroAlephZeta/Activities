@@ -1,0 +1,104 @@
+\usepackage{amsmath, amsthm, amssymb, mathrsfs}
+\usepackage{tikz-cd,tikzsymbols} 
+\usepackage[colorlinks=true, linkcolor=bleu, urlcolor=bleu, citecolor=bleu]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern} 
+\usepackage{microtype} 
+\usepackage{enumitem}
+\usepackage{graphicx} % For including graphics
+\usepackage{bookmark} % Better control over bookmarks
+\usepackage{geometry} % Customize page layout
+\usepackage{xcolor} % Colors for text and graphics
+\usepackage{enumitem} % Customizable lists
+\usepackage{fancyhdr} % Header and footer
+\usepackage{titlesec} % Custom section/chapter titles
+\usepackage[toc,page]{appendix} % For the appendix
+\usepackage{longtable} % For tables spanning multiple pages
+\usepackage{mathrsfs} % For script fonts in math mode
+\usepackage{tocloft} % Custom table of contents
+\usepackage{datetime2} % For dates
+\usepackage{caption} % For better control over captions
+\usepackage{float} % Fine control over figure/table placement
+\usepackage{imakeidx} % For index
+\usepackage{afterpage} % For blank page
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[backend=bibtex, style=alphabetic]{biblatex}
+\usepackage[dvipsnames]{xcolor}
+
+\definecolor{bleu}{HTML}{003366}
+\definecolor{exBar}{HTML}{4A5D66}
+\definecolor{defBar}{HTML}{0B7A75}
+\definecolor{defBg}{HTML}{EEF6F5}
+\definecolor{lemBar}{HTML}{5E35B1}
+\definecolor{lemBg}{HTML}{F2F0F8}
+\definecolor{careBar}{HTML}{D81B60}
+\definecolor{careBg}{HTML}{FCECF1}
+\definecolor{qedBlue}{HTML}{000000}
+
+\titleformat{\section}{\Large\bfseries\color{bleu}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleu}}{\thesubsection}{1em}{}
+
+\newtheoremstyle{exStyle}{0pt}{0pt}{\normalfont}{}{\bfseries\color{exBar}}{.}{0.5em}{}
+\theoremstyle{exStyle}
+\newtheorem{exercise}{Exercise}
+
+\newtheoremstyle{defStyle}{0pt}{0pt}{\normalfont}{}{\bfseries\color{defBar}}{.}{0.5em}{}
+\theoremstyle{defStyle}
+\newtheorem{definition}[exercise]{Definition}
+
+\usepackage[many]{tcolorbox}
+\tcbset{
+  callout/.style={
+    enhanced,
+    breakable,
+    boxrule=0pt,
+    frame hidden,
+    sharp corners=west,     
+    rounded corners=east,   
+    arc=3pt,
+    left=8pt, right=8pt,    
+    top=8pt, bottom=8pt,    
+    before skip=1.5em, after skip=1.5em
+  }
+}
+
+\tcolorboxenvironment{exercise}{
+  callout,
+  colback=white, 
+  borderline west={3pt}{0pt}{exBar}
+}
+
+\tcolorboxenvironment{definition}{
+  callout,
+  colback=defBg,
+  borderline west={3pt}{0pt}{defBar}
+}
+
+
+\makeatletter
+\newcommand{\subtitle}[1]{\def\@subtitle{#1}} % Enables the \subtitle command
+\renewcommand{\maketitle}{
+  \newpage
+  \thispagestyle{empty} 
+  \null
+  \vskip 6em 
+  \begin{center}
+    \let \footnote \thanks
+    {\color{bleu}\rule{0.65\textwidth}{2pt}} \par
+    \vskip 1.5em
+    {\Huge \bfseries \@title \par}
+    \vskip 1em
+    {\Large \itshape \textcolor{exBar}{\@subtitle} \par}
+    \vskip 1.2em
+    {\color{bleu}\rule{0.65\textwidth}{2pt}} \par
+    \vskip 4em
+    {\Large \@author \par}
+    \vskip 1em
+    {\large \textcolor{exBar}{\@date} \par}
+  \end{center}
+  \par
+  \vskip 1.5em
+}
+\makeatother

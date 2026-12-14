@@ -1,0 +1,601 @@
+\documentclass[10pt,handout]{beamer}
+\usetheme[colortheme = paper, background=dark,block=fill, progressbar=foot]{moloch}
+\usefonttheme{serif}
+
+%packages
+\usepackage{mathtools}       
+\usepackage{bm}              
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\tikzset{short/.style={}}
+\usetikzlibrary{decorations.markings,arrows}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\usepackage{graphicx}
+\usepackage{svg}
+\usetikzlibrary{matrix}
+\usepackage{animate}
+\addbibresource{references.bib}
+\graphicspath{ {image/} }
+% Source - https://tex.stackexchange.com/a/3571
+% Posted by ofer
+% Retrieved 2026-11-23, License - CC BY-SA 2.5
+
+\usepackage{hyperref}
+\hypersetup{citecolor=DeepPink4}
+\hypersetup{linkcolor=DarkRed}
+\hypersetup{urlcolor=DarkBlue}
+
+\molochcolors{
+  standout fg = normal text.fg,
+  standout bg = normal text.bg
+}
+
+\title {Topological Spaces and Complexes}
+\subtitle{\texttt{Algebraic Topology | UDGRP Winter 2026}}
+\date{\today}
+
+\begin{document}
+\maketitle 
+\newpage
+\begin{frame}
+\frametitle{Contents}
+\tableofcontents
+\end{frame}
+\newpage
+\section{Some Important Spaces}
+\begin{frame}
+\frametitle{Euclidean Spaces}
+There is nothing new to introduce in Euclidean Spaces. For every $n\geq 0$ we have the space $$\mathbb{R}^n\coloneqq \left\{ (x_1,\dots,x_n)\mid x_i\in \mathbb{R}\; \forall i\in \{1,\dots,n\}\right\}. $$
+\pause
+\begin{figure}
+  \centering
+  \resizebox{1\linewidth}{!}{%
+    \begin{tikzpicture}
+      \tikzstyle{every node}=[font=\fontsize{14.4pt}{18.7pt}\selectfont]
+      \draw [fill={rgb,255:red,0; green,0; blue,0}, fill opacity=1] (9.375,-6.625) circle (0cm);
+      \draw [fill={rgb,255:red,0; green,0; blue,0}, fill opacity=1] (8.25,-6.625) circle (0cm);
+      \draw [fill={rgb,255:red,0; green,0; blue,0}, fill opacity=1] (7.5,-7.25) circle (0.125cm);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (11.875,-7.25) -- (9.375,-7.25);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (14,-4.625) -- (14,-8);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (13.5,-7.25) -- (17.125,-7.25);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (21.25,-6.75) -- (17.875,-7.625);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (20,-6.625) -- (22.625,-8.125);
+      \draw [{Stealth[scale=1.5]}-{Stealth[scale=1.5]}] (20.5,-3.5) -- (20.5,-7.625);
+    \end{tikzpicture}
+  }%
+  \caption{$\mathbb{R}^n$ for $n=0,1,2,3$}
+  \label{fig1}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{Balls and Discs}
+Balls are usually taken to be open, and for our purposes, closed balls will be known as \textit{discs}. For all $n\geq 1$ we define the balls and discs as follows: $$ \mathbb{B}^n \coloneqq \left\{ x\in \mathbb{R}^n : \lVert x \rVert < 1 \right\}\qquad\text{and}\qquad \mathbb{D}^n \coloneqq \left\{ x\in \mathbb{R}^n : \lVert x \rVert \leq 1 \right\}. $$
+\pause
+\begin{figure}
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tikzpicture}
+\tikzstyle{every node}=[font=\fontsize{14.4pt}{18.7pt}\selectfont]
+\draw [fill={rgb,255:red,132; green,132; blue,132}, fill opacity=1, dashed] (8.625,-7.25) circle (1.625cm);
+\draw [fill={rgb,255:red,132; green,132; blue,132}, fill opacity=1, dashed] (14.375,-7.125) circle (1.625cm);
+\draw [dashed] (14.375,-7.125) ellipse (1.625cm and 0.5cm);
+\draw [fill={rgb,255:red,132; green,132; blue,132}, fill opacity=1, line width=0.8pt] (8.625,-11.125) circle (1.625cm);
+\draw [fill={rgb,255:red,132; green,132; blue,132}, fill opacity=1, line width=0.8pt] (14.375,-11.25) circle (1.625cm);
+\draw [line width=0.8pt, dashed] (14.375,-11.25) ellipse (1.625cm and 0.5cm);
+\end{tikzpicture}
+}%
+\caption{$\mathbb{B}^n$ and $\mathbb{D}^n$ for $n=1,2$}
+\label{fig2}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{Spheres}
+Spheres are just the boundaries of discs. \pause That sounds wrong on the surface (pun intended) but it is what it is. $$ \mathbb{S}^n = \partial \mathbb{D}^{n+1} = \left\{ x\in \mathbb{R}^n : \lVert x \rVert = 1 \right\}. $$
+\pause
+\begin{figure}
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tikzpicture}
+\draw [line width=0.8pt] (8.625,-11.125) circle (1.625cm);
+\draw [line width=0.8pt] (14.375,-11.25) circle (1.625cm);
+\draw [line width=0.8pt, dashed] (14.375,-11.25) ellipse (1.625cm and 0.5cm);
+\end{tikzpicture}
+}%
+\caption{$\mathbb{S}^n$ for $n=1,2$}
+\label{fig3}
+\end{figure}
+\pause
+\textbf{Question 1:} What does $\mathbb{S}^0$ look like?\\
+\textbf{Question 2:} What are the alternative ways of looking at $\mathbb{S}^n$ that you know of?
+\end{frame}
+
+\begin{frame}
+\frametitle{Euclidean Simplices}
+Simplices are convex hulls of general position points. For now we only look at Standard Euclidean Simplices as compared to Abstract Simplices. $$ \Delta^n \coloneqq \left\{ x\in I^n \mid \sum x_i = 1 \right\}. $$
+Here $I^n=[0,1]^n$ is the unit box.
+\pause
+\begin{figure}
+  \centering
+  \resizebox{1\linewidth}{!}{%
+    \begin{tikzpicture}
+      \tikzstyle{every node}=[font=\fontsize{14.4pt}{18.7pt}\selectfont]
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (8.125,-4.625) circle (0.125cm);
+      \draw [line width=1pt, short] (10.375,-3.5) -- (11.125,-5.5);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (10.375,-3.5) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (11.125,-5.5) circle (0.125cm);
+      \draw [short] (17.5,-3.375) -- (16.5,-5.375);
+      \draw [short] (16.5,-5.375) -- (19,-3.75);
+      \draw [short] (19,-3.75) -- (17.5,-3.375);
+      \draw [short] (19,-3.75) -- (18.875,-5.5);
+      \draw [short] (18.875,-5.5) -- (16.5,-5.375);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (17.5,-3.375) -- (16.5,-5.375) -- (19,-3.75) -- (19,-3.75) -- cycle;
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (19,-3.75) -- (18.875,-5.5) -- (16.5,-5.375) -- (16.5,-5.375) -- cycle;
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (14.25,-3.375) -- (12.375,-4.625) -- (14.875,-5.375) -- (14.875,-5.375) -- cycle;
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (14.25,-3.375) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (12.375,-4.625) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1] (14.875,-5.375) circle (0.125cm);
+      \draw [line width=1pt, dashed] (17.5,-3.375) -- (18.875,-5.5);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (19,-3.75) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (18.875,-5.5) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (16.5,-5.375) circle (0.125cm);
+      \draw [fill={rgb,255:red,125; green,125; blue,125}, fill opacity=1, line width=1pt] (17.5,-3.375) circle (0.125cm);
+    \end{tikzpicture}
+  }%
+  \caption{$\Delta^n$ for $n=0,1,2,3$}
+  \label{fig4}
+\end{figure}
+\end{frame}
+
+\section{Some constructions}
+\begin{frame}
+\frametitle{Products and Coproducts}
+Given any family $\{ X_i \}_{i\in I}$ of topological spaces, we give the product topology to the Cartesian product $\prod_{i\in I} X_i$. \pause
+Following are some recurring examples.
+\begin{itemize}
+\item \textbf{Tori.} The tori $\mathbb{T}^n$ are defined to be the product of the circle $\mathbb{T}\coloneqq \mathbb{S}^1$.
+\item \textbf{Cylinder.} Given any space $X$, the cylinder on $X$ is just $X\times I$.
+\end{itemize}
+
+\vspace{1cm}
+\pause
+
+We can similarly define the coproduct space $\coprod_{i\in I} X_i$ with the disjoint union topology.
+\end{frame}
+
+\begin{frame}
+\frametitle{Quotients and Gluing}
+Given any space $X$ and an equivalence relation $\sim$ on it, we can define a quotient topology on $X/{\sim}$ as the finest topology making the projection $X\twoheadrightarrow X/{\sim}$ continuous.
+\vspace{0.5cm}
+\pause
+\begin{columns}
+\column{0.5\textwidth}
+Collapsing the edge $e$ of a graph $G$ to get the graph $G/e$.
+\begin{figure}
+\centering
+\includegraphics[width = 0.8\textwidth, keepaspectratio]{geogebra-export.png}
+\caption{Collapsing an edge}
+\label{fig5}
+\end{figure}
+\pause
+\column{0.5 \textwidth}
+The circle $\mathbb{S}^1$ can be seen as quotient $I/{\sim}$ where $x\sim y$ if and only if $x=y$ or $\{x,y\} = \{0,1\}$.
+\begin{figure}
+\centering
+\includegraphics[width = 0.8\textwidth, keepaspectratio]{desmos-graph.png}
+\caption{Circle as a quotient}
+\label{fig6}
+\end{figure}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+We can see the spheres as quotients of discs, as $$ \mathbb{S}^n = \mathbb{D}^n/\partial \mathbb{D}^n, $$
+where we identify the boundary as a single point.
+\begin{figure}
+\animategraphics[loop,autoplay,width=0.7\linewidth]{60}{wikigif/frame_}{001}{200}
+\caption{Disc to sphere quotient}
+\label{fig7}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{Examples of Quotients: Tori}
+One important source of quotients is the orbit space of group actions. We see that $\mathbb{T}^n = \mathbb{R}^n/\mathbb{Z}^n$ under the translation action.
+\pause
+\begin{figure}
+\resizebox{1\linewidth}{!}{
+\begin{tikzpicture}
+  % lattice
+  \draw[->,ultra thick] (-2,0) -- (2,0);
+  \draw[->,ultra thick] (0,-2) -- (0,2);
+  \draw (-2,-2) grid (2,2);
+  \node [draw,ultra thick,rectangle,minimum width=1cm,minimum height=1cm,label=below:$2 \pi$,label=right:$2 \pi$] at (0.5,0.5) {};
+
+  % square
+  \begin{scope}[xshift=4cm,yshift=1cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .145 with {\arrow{latex}},
+          mark=at position .375 with {\arrow{latex}},
+          mark=at position .635 with {\arrowreversed{latex}},
+          mark=at position .875 with {\arrowreversed{latex}},
+        }
+    ]
+    (0,-1) -- +(2,0) -- +(2,2) -- +(0,2) -- cycle;
+  \end{scope}
+
+  % bracelet
+  \begin{scope}[xshift=9.5cm,yshift=1cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}}
+        }
+    ]
+    (0,.25) -- ++(2,0);
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}}
+        }
+    ]
+    (0,-.25) -- ++(2,0);
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (0,-.25) to[out=-120,in=0] (-.35,-.75) to[out=180,in=180] (-.35,.75) to[out=0,in=120] (0,.25);
+    \draw (2,.25) to[out=120,in=0] (1.65,.75) -- (-.35,.75) (-.35,-.75) -- (1.65,-.75) to[out=0,in=-120] (2,-.25);
+    \begin{scope}
+      \clip (0,.25) rectangle (2,-.25);
+      \draw[postaction={decorate},decoration={
+            markings,
+            mark=at position .5 with {\arrowreversed{latex}},
+          }
+      ] (1.65,.75) to[out=180,in=180] (1.65,-.75);
+    \end{scope}
+  \end{scope}
+
+  % cylinder
+  \begin{scope}[xshift=14.7cm,yshift=1cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (0,0) -- (2,0);
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (0,0) arc[start angle=0,delta angle=-360,x radius=.35,y radius=.75];
+    \draw (2,0) arc[start angle=0,delta angle=-90,x radius=.35,y radius=.75] -- ++(-2,0);
+    \draw (2,0) arc[start angle=0,delta angle=90,x radius=.35,y radius=.75] -- ++(-2,0);
+  \end{scope}
+
+  % long cylinder
+  \begin{scope}[xshift=4cm,yshift=-1.2cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (0,0) -- (3,0);
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .6 with {\arrow{latex}},
+        }
+    ] (0,0) arc[start angle=0,delta angle=-360,x radius=.15,y radius=.35];
+    \draw (3,0) arc[start angle=0,delta angle=-90,x radius=.15,y radius=.35] -- ++(-3,0);
+    \draw (3,0) arc[start angle=0,delta angle=90,x radius=.15,y radius=.35] -- ++(-3,0);
+  \end{scope}
+
+  % open torus
+  \begin{scope}[xshift=9cm,yshift=-1.7cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (1,0) arc[start angle=0,delta angle=-360,x radius=.15,y radius=.35];
+    \draw (1,0) ++(-.15,-.35) .. controls +(170:1) and +(-90:.5) .. ++(-1.5,1) .. controls +(90:.5) and +(180:1) .. ++(2,1) .. controls +(0:1) and +(90:.5) .. ++(2,-1) .. controls +(-90:.5) and +(10:1) .. ++(-1.5,-1) coordinate (a);
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrow{latex}},
+        }
+    ] (a) ++(-.15,.35) arc[start angle=0,delta angle=-360,x radius=-.15,y radius=.35];
+    \draw (1,0) ++(-.15,.35) .. controls +(170:.5) and +(-60:.25) .. ++(-.9,.5) coordinate (b);
+    \draw (a) ++(0,.7) .. controls +(10:.5) and +(240:.25) .. ++(.9,.5) coordinate (c);
+    \begin{scope}
+      \clip (1,0) ++(-.15,.35) .. controls +(170:.5) and +(-60:.25) .. ++(-.9,.5) -- ++(0,2) -| (c) .. controls +(240:.25) and +(10:.5) .. ++(-.9,-.5);
+      \draw (1,0) ++(-.15,-.35) ++(0,-.7) .. controls +(170:1) and +(-90:.5) .. ++(-1.5,.8) .. controls +(90:.5) and +(180:1) .. ++(2,1.2) .. controls +(0:1) and +(90:.5) .. ++(2,-1.2) .. controls +(-90:.5) and +(10:1) .. ++(-1.5,-.8);
+      \draw[postaction={decorate},decoration={
+            markings,
+            mark=at position .5 with {\arrow{latex}},
+          }
+      ] (1,0) ++(-.15,-.35) ++(0,-.8) .. controls +(170:1) and +(-90:.5) .. ++(-1.5,.8) .. controls +(90:.5) and +(180:1.2) .. ++(2,1.5) .. controls +(0:1.2) and +(90:.5) .. ++(2,-1.5) .. controls +(-90:.5) and +(10:1) .. ++(-1.5,-.8);
+    \end{scope}
+    \begin{scope}
+      \clip (a) ++(-.15,.35) arc[start angle=0,delta angle=-360,x radius=-.15,y radius=.35];
+      \draw (a) ++(-.15,.35) .. controls +(10:1) and +(-90:.5) .. ++(1.5,.8);
+    \end{scope}
+    \begin{scope}
+      \clip (1,0) arc[start angle=0,delta angle=-360,x radius=.15,y radius=.35];
+      \draw (1,0) .. controls +(170:1) and +(-90:.5) .. ++(-1.5,.8);
+    \end{scope}
+  \end{scope}
+
+  % torus
+  \begin{scope}[xshift=14cm,yshift=-1.7cm]
+    \draw[postaction={decorate},decoration={
+          markings,
+          mark=at position .5 with {\arrowreversed{latex}},
+        }
+    ] (1.5,.35) arc[start angle=90,end angle=-90,y radius=.35,x radius=.1];
+    \draw (1.5,-.35) .. controls +(180:1) and +(-90:.65) .. ++(-2,1) .. controls +(90:.65) and +(180:1) .. ++(2,1) .. controls +(0:1) and +(90:.65) .. ++(2,-1) .. controls +(-90:.65) and +(0:1) .. ++(-2,-1); \draw (1.5,.35) .. controls +(180:.5) and +(-50:.25) .. ++(-1.3,.35) coordinate (b);
+    \draw (1.5,.35) .. controls +(0:.5) and +(230:.25) .. ++(1.3,.35) coordinate (c);
+    \begin{scope}
+      \clip (1.5,.35) .. controls +(180:.5) and +(-50:.25) .. ++(-1.3,.35) -- ++(0,2) -| (c) .. controls +(230:.25) and +(0:.5) .. ++(-1.3,-.35);
+      \draw (1.5,-.35) ++(0,-.7) .. controls +(180:1) and +(-90:.65) .. ++(-1.5,1) .. controls +(90:.65) and +(180:1) .. ++(1.5,1) .. controls +(0:1) and +(90:.65) .. ++(1.5,-1) .. controls +(-90:.65) and +(0:1) .. ++(-1.5,-1);
+      \draw[postaction={decorate},decoration={
+            markings,
+            mark=at position .5 with {\arrow{latex}},
+          }
+      ] (1.5,-.35) ++(0,-.6) .. controls +(180:1) and +(-90:.65) .. ++(-1.5,1) .. controls +(90:.65) and +(180:1) .. ++(1.5,1) .. controls +(0:1) and +(90:.65) .. ++(1.5,-1) .. controls +(-90:.65) and +(0:1) .. ++(-1.5,-1);
+    \end{scope}
+  \end{scope}
+
+\end{tikzpicture}
+}
+\caption{Torus as a quotient of a plane}
+\label{fig8}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{Examples of Quotients: Projective Spaces}
+Given a topological vector space (think $\mathbb{R}^n$) over $k$. The projective space $G_1(V)$ is $V/k^\times$ where $k^\times$ acts on $V$ by scalar multiplication. Also known as the spacee of \textit{lines through the origin}. For $\mathbb{R}^n$ this is denoted $\mathbb{R}P^n \coloneqq \mathbb{R}^{n+1}/\mathbb{R}^\times$. \\
+\pause 
+
+\begin{columns}
+\column{0.5\textwidth}
+For $\mathbb{R}^n$ (and a few other less special cases) we can also see the projective spaces as follows: $$\mathbb{R}P^n=\mathbb{S}^n/\{-1,1\},$$ which can be seen as \textit{identifying the antipodes}.\pause
+\column{0.5 \textwidth}
+\begin{figure}
+\includegraphics[width = 0.8\textwidth, keepaspectratio]{crosscap.png}
+\includegraphics[width = 0.8\textwidth, keepaspectratio]{crosscapsliced.png}
+\caption{Cross-cap ($\mathbb{R}P^2$)}
+\label{fig9}
+\end{figure}
+\end{columns}
+\pause
+
+\textbf{Question 3.} What does $\mathbb{R}P^1$ look like?
+\end{frame}
+
+\begin{frame}
+\frametitle{Examples of Quotients: Cone and Suspension}
+Given any topological space $X$, the cone and suspension are two important quotients of the cylinder space $X\times I$.\pause
+\vspace{.5cm}
+\begin{columns}
+\column{0.5\textwidth}
+$$ C(X) \coloneqq X\times I/X\times\{0\}. $$
+\begin{figure}
+\includegraphics[scale=0.3]{CX.png}
+\caption{Cone $CX$}
+\label{fig10}
+\end{figure}
+\pause
+\column{0.5\textwidth}
+$$ S(X) \coloneqq C(X)\sqcup_{X\times\{1\}} C(X). $$
+\begin{figure}
+\includegraphics[scale=0.2]{SX.png}
+\caption{Suspension $SX$}
+\label{fig11}
+\end{figure}
+\end{columns}
+\pause
+\vspace{.5cm}
+\textbf{Question 4.} For $n\geq 1$ what do $C(\mathbb{S}^n)$ and $S(\mathbb{S}^n)$ look like? What does $C(\Delta^n)$ look like?
+\end{frame}
+
+\begin{frame}
+\frametitle{Gluing}
+\textbf{Question 5.} How do you glue two things together? \\
+\pause
+\textit{Proposed solution.} Identify parts to be glued together and apply glue. Join both parts together such that glues match up.
+\begin{columns}
+\column{0.5\textwidth}
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale = 0.5]
+	{\texttt{glue}} \arrow[r,"f"] \arrow[d,"g"'] \& {\texttt{object 1}} \arrow[d] \\
+	{\texttt{object 2}} \arrow[r] \& {\stackrel{\texttt{glued}} {\texttt{object}}} \arrow[ul, phantom, "{\ulcorner}" very near start]
+\end{tikzcd}
+\caption{Gluing (schematic)}
+\label{fig12}
+\end{figure}
+\column{0.5\textwidth}
+The functions $f$ and $g$ resemble the application of glue. The pushout itself resembles putting the two parts together along the applied glue.
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Gluing: Formally}
+In general, gluing is just a pushout. Given spaces $A,X,Y$ with maps $f: A\to X$ and $g: A\to Y$, the \textit{fibred coproduct} $X\sqcup_A Y$ is defined to be the space $(X\sqcup Y)/{\sim}$ where $f(a)\sim g(a)$ for all $a\in A$.
+\pause
+It also satisfies the following universal property:
+
+\begin{columns}
+\column{0.5\textwidth}
+For any space $Z$ with maps $\alpha: X\to Z$ and $\beta: Y\to Z$ such that $\alpha \circ f=\beta\circ g$, there is a unique map $\gamma : X\sqcup_A Y\to Z$ such that the following diagram commutes. \pause
+\column{0.5 \textwidth}
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=1]
+A \arrow[r,"f"] \arrow[d,"g"'] \& 
+X \arrow[d] \arrow[ddr,"\forall \alpha", bend left] \& \\ 
+Y \arrow[r] \arrow[drr,"\forall \beta"', bend right] \& 
+{X\sqcup _A Y} \arrow[dr,"\exists ! \gamma"',dotted] \arrow[ul, phantom, "{\ulcorner}" very near start] \& \\
+\& \& Z
+\end{tikzcd}
+\end{figure}
+\end{columns}
+\pause
+\vspace{.5cm}
+When $A=\{\ast\}$ is the point-space, the pushout is called the \textit{wedge sum}.
+\end{frame}
+
+\begin{frame}
+\frametitle{Mapping Cylinder and Cone}
+\begin{columns}
+\column{0.5 \textwidth}
+For a continuous map $f:X\to Y$, the \textit{mapping cylinder} $M_f$ of $f$ is obtained by gluing the $X\times \{1\}$ copy of $X$ in $X\times I$ to the image $\operatorname{im}(f)\subseteq Y$. \pause
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=1.5]
+X \arrow[r,"\{1\}",hook] \arrow[d,"f"']
+\& X\times I \arrow[d]\\ 
+Y\arrow[r]
+\& M_f \arrow[ul, phantom, "{\ulcorner}" very near start]
+\end{tikzcd}
+\end{figure}
+\pause
+\begin{figure}
+\includegraphics[scale=0.2]{M_f.png}
+\caption{Mapping cylinder}
+\label{fig13}
+\end{figure}
+\pause
+\column{0.5\textwidth}
+For a continuous map $f:X\to Y$, the \textit{mapping cone} $C_f$ of $f$ is obtained by gluing the $X\times \{1\}$ copy of $X$ in $C(X)$ to the image $\operatorname{im}(f)\subseteq Y$. \pause
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=1.5]
+X \arrow[r,"\{1\}",hook] \arrow[d,"f"']
+\& C(X) \arrow[d]\\ 
+Y\arrow[r]
+\& C_f \arrow[ul, phantom, "{\ulcorner}" very near start]
+\end{tikzcd}
+\end{figure}
+\pause
+\begin{figure}
+\includegraphics[scale=0.15]{MC_f.png}
+\caption{Mapping cone}
+\label{fig14}
+\end{figure}
+\end{columns}
+\end{frame}
+
+\section{Cell Complexes}
+\begin{frame}
+\frametitle{CW Complexes}
+A \textit{CW Complex} is a topological space $X$ along with a chain of \textit{skeleta} $$  X^{0}\hookrightarrow X^{1}\hookrightarrow \cdots \hookrightarrow X^{n}\hookrightarrow \dots \hookrightarrow X  $$
+such that $X$ is the union of these skeleta, with the weak topology. \pause
+
+\begin{columns}
+\column{0.5\textwidth}
+The $n$-skeleton $X^n$ is formed by attaching lots of (say indexed by $J_n$) copies of $\mathbb{D}^n$ to $X^{n-1}$ glued along the bounding circle. \pause
+\column{0.5 \textwidth}
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=1]
+{\coprod_{J_n}\mathbb{S}^{n-1}} \arrow[r,"\partial", hook] \arrow[d] \& 
+{\coprod_{J_n} \mathbb{D}^n} \arrow[d]  \\ 
+{X^{n-1}} \arrow[r,hook] \&
+{X^n} \arrow[ul, phantom, "{\ulcorner}" very near start] 
+\end{tikzcd}
+\end{figure}
+\end{columns}
+\pause
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=0.5]
+{\mathbb{D}^0} \arrow[d,hook] \& 
+{\mathbb{D}^1} \arrow[d,hook] \&
+{\mathbb{D}^2} \arrow[d,hook] \& \cdots \& \\ 
+{\coprod_{J_0}\mathbb{D}^{0}} \arrow[d] \& 
+{\coprod_{J_1} \mathbb{D}^1} \arrow[d] \&
+{\coprod_{J_2} \mathbb{D}^2} \arrow[d] \& \cdots \& \\ 
+{X^0} \arrow[r,hook] \&
+{X^1} \arrow[r,hook] \&
+{X^2} \arrow[r,hook] \&
+\cdots\arrow[r,hook] \& X
+\end{tikzcd}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{CW Complexes}
+A \textit{cellular map} $f:X\to Y$ between CW complexes is a continuous map that restricts to continuous maps between all skeleta.
+\begin{figure}
+\begin{tikzcd}[ampersand replacement = \&, scale=0.8]
+{X^0} \arrow[r,hook] \arrow[d,"f_0"] \& 
+{X^1} \arrow[r,hook] \arrow[d,"f_1"] \&
+{X^2} \arrow[r,hook] \arrow[d,"f_2"] \& \cdots \arrow[r,hook] \& X \arrow[d,"f"] \\ 
+{Y^0} \arrow[r,hook] \&
+{Y^1} \arrow[r,hook] \&
+{Y^2} \arrow[r,hook] \&
+\cdots\arrow[r,hook] \& Y
+\end{tikzcd}
+\end{figure}
+\pause
+A subspace $A\subseteq X$ is a \textit{subcomplex} of $X$ if it is a CW complex and the inclusion map $\iota : A\hookrightarrow X$ is cellular.\pause
+
+\vspace{.5cm}
+\textbf{Question 6.} What does the cellular decomposition of the sphere $\mathbb{S}^n$ look like? \pause
+
+\textbf{Question 7.} In practice which of the gluing maps do you expect to be inclusions?
+\end{frame}
+
+\begin{frame}
+\frametitle{Image Credits}
+All pictures used in the slides are either collected from \textbf{human sources} or created using \textbf{human-made tools}.
+\hspace{1cm}
+\begin{itemize}
+\item Figures \ref{fig1}, \ref{fig2}, \ref{fig3}, and \ref{fig4} were made in \href{https://tikzmaker.com/editor}{\texttt{tikzmaker}}.
+\item Figure \ref{fig5} was made in \href{https://geogebra.org/geometry}{\texttt{geogebra}}.
+\item Figure \ref{fig6} was made in \href{https://www.desmos.com/calculator/7udosqwae1}{\texttt{desmos}}.
+\item Figure \ref{fig7} was collected from \href{https://commons.wikimedia.org/wiki/File:Disk_to_Sphere_using_Quotient_Space.gif}{\texttt{wikimedia commons}}.
+\item Figure \ref{fig8} was collected from \href{https://tikz.net/plane-to-torus/}{\texttt{tikz.net}}.
+\item Figure \ref{fig9} was collected from \href{https://en.wikipedia.org/wiki/Real_projective_plane}{\texttt{wikipedia}}.
+\item Figure \ref{fig12} was made in \href{https://q.uiver.app/}{\texttt{quiver}}.
+\item Figure \ref{fig10}, \ref{fig11}, \ref{fig13}, \ref{fig14} were collected from Google search results.
+\end{itemize}
+\end{frame}
+\begin{frame}[standout]
+\textbf{\texttt{Questions?}}
+\end{frame}
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

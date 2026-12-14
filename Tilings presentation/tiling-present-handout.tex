@@ -1,0 +1,1196 @@
+\documentclass[handout]{beamer}
+
+\usetheme{Frankfurt}
+\usefonttheme{serif}
+
+%packages
+\usepackage{mathtools}       % fixes and extensions to amsmath
+\usepackage{bm}              % bold math symbols
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usetikzlibrary{matrix}
+\addbibresource{references.bib}
+
+\theoremstyle{definition}
+\makeatletter
+\newenvironment<>{proofs}[1][\proofname]{%
+    \par
+    \def\insertproofname{#1\@addpunct{.}}%
+    \usebeamertemplate{proof begin}#2}
+  {\usebeamertemplate{proof end}}
+\makeatother
+% Define theorem-like environments for beamer
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}             % unnumbered
+
+% General tweaks
+\usepackage{enumitem}        % flexible lists
+\usepackage{graphicx}        % images
+\usepackage{xcolor}          % colors
+
+\usetikzlibrary{calc,shapes.multipart,decorations.pathreplacing}
+
+
+\newenvironment{board}[1]{\begin{tikzpicture}[scale=0.9,baseline=(current bounding box.center)]\draw (0,0) rectangle (#1,3);}{\end{tikzpicture}}
+
+\tikzset{
+  cell/.style={draw, minimum width=1cm, minimum height=1cm},
+  sq/.style={fill=gray!20, draw},
+  hdom/.style={fill=orange!45, draw},
+  vdom/.style={fill=yellow!45, draw},
+  border/.style={draw, line width=0.8pt}
+}
+\newcommand{\crossout}[2]{\draw[red, line width=2, line cap=round] (#1 -1.5,#2 -1) -- (#1 +1.5,#2 +1); \draw[red, line width=2, line cap=round] (#1 -1.5,#2 +1) -- (#1 +1.5,#2 -1);}
+% draw a 3 x n grid with origin at (0,0) bottom-left, unit=1cm
+
+
+% tile commands: arguments are (col, row)
+\newcommand{\Sqr}[2]{\fill[sq] (#1,#2) rectangle + (1,1); \draw (#1,#2) rectangle + (1,1);}
+\newcommand{\HDom}[2]{\fill[hdom] (#1,#2) rectangle + (2,1); \draw (#1,#2) rectangle + (2,1);}
+\newcommand{\VDom}[2]{\fill[vdom] (#1,#2) rectangle + (1,2); \draw (#1,#2) rectangle + (1,2);}
+% helper to draw top and bottom reference lines and dashed interior-fault verticals
+\newcommand{\refAndFaults}{%
+  % thin top and bottom guide lines
+  \draw[thin] (-0.5,3) -- (3.5,3);
+  \draw[thin] (-0.5,0) -- (3.5,0);
+}
+
+\title{Fault-free tilings of $3\times n$ rectangle\\with squares and dominos}
+\subtitle{Based on Dresden's paper with the same title}
+\author{Kinshuk Banik}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}
+    \frametitle{Contents}
+    \tableofcontents
+\end{frame}
+
+\section[Introduction]{Introduction}
+
+\begin{frame}
+
+A (completely) fault-free tiling of a board is a tiling with no vertical or horizontal faults. 
+We find a fourth-order recurrence relation for the number of ways to tile such a board using squares and dominos, 
+and we do the same for a vertical fault-free board (which could have horizontal faults).
+
+There are no fault-free tilings of a $3\times n$ rectangle using only dominos.
+We denote by $U_n$ and $V_n$ the number of completely fault-free, and vertical fault-free tilings of a $3\times n$ board, respectively.
+
+\pause
+
+\begin{figure}[ht]
+\centering
+\begin{board}{6}
+  % Figure 1: 3x6 with three rows of horizontal dominos (all-horizontal)
+  \HDom{0}{0}
+  \HDom{2}{0}
+  \HDom{4}{0}
+  \HDom{0}{1}
+  \HDom{2}{1}
+  \HDom{4}{1}
+  \HDom{0}{2}
+  \HDom{2}{2}
+  \HDom{4}{2}
+\end{board}
+\caption{A $3\times6$ tiling with both horizontal and vertical faults.}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}
+    
+\begin{figure}[ht]
+\begin{board}{6}
+  \HDom{0}{0}
+  \HDom{2}{0}
+  \HDom{4}{0}
+  \HDom{0}{1}
+  \HDom{2}{1}
+  \HDom{4}{1}
+  \HDom{0}{2}
+  \HDom{2}{2}
+  \HDom{4}{2}
+\end{board}
+\caption{$3\times6$ tiling with both horizontal and vertical faults.}
+\end{figure}
+
+\begin{figure}[ht]
+\begin{board}{6}
+  \VDom{0}{0}
+  \HDom{0}{2}
+  \Sqr{1}{0}
+  \HDom{1}{1}
+  \HDom{2}{0}
+  \Sqr{4}{2}
+  \HDom{2}{2}
+  \HDom{4}{0}
+  \HDom{3}{1}
+  \VDom{5}{1}
+\end{board}
+\caption{A completely fault-free $3\times6$ tiling.}
+\end{figure}
+\end{frame}
+
+\section[Groundwork for counting]{Groundwork for counting}
+
+\begin{frame}
+First we consider some initial values for $U_n$ and $V_n$, which are rather easy to count and exhaust for $n=1,2$. \\
+\pause
+Listing all possible tilings of a $3\times 1$ board we see that $U_1=0$ and $V_1=3$.
+\pause
+\begin{figure}[b]
+\centering
+\begin{board}{1}\Sqr{0}{0}\Sqr{0}{1}\Sqr{0}{2}\end{board}
+\hspace{1cm}
+\begin{board}{1}\VDom{0}{0}\Sqr{0}{2}\end{board}
+\hspace{1cm}
+\begin{board}{1}\Sqr{0}{0}\VDom{0}{1}\end{board}
+\caption{All possible tilings of a $3\times1$ rectangle.}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+Similarly we draw out all the possibilities for $n=2$. Notice that if they are vertical fault-free then it is not possible for the tilings to be horizontally fault-free as well. \\
+\pause
+\begin{figure}[h]
+\scalebox{0.7}
+{% Row 1
+\begin{board}{2}
+\VDom{0}{0} \VDom{1}{0} \HDom{0}{2}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\VDom{0}{1} \VDom{1}{1} \HDom{0}{0}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\HDom{0}{0}\HDom{0}{1}\HDom{0}{2}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+  \Sqr{0}{0}\HDom{0}{2}\Sqr{1}{1}\Sqr{1}{0}\Sqr{0}{1}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\Sqr{0}{0}\HDom{0}{1}\Sqr{1}{2}\Sqr{1}{0}\Sqr{0}{2}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\Sqr{0}{1}\HDom{0}{0}\Sqr{1}{2}\Sqr{1}{1}\Sqr{0}{2}
+\end{board}}\vspace{0.3cm}
+
+\scalebox{0.6}{
+% Row 2
+\begin{board}{2}
+\VDom{0}{0}\HDom{0}{2}\Sqr{1}{1}\Sqr{1}{0}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\Sqr{0}{0}\Sqr{0}{1}\HDom{0}{2}\VDom{1}{0}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\Sqr{0}{0}\Sqr{0}{1}\HDom{0}{2}\VDom{1}{0}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\Sqr{0}{2}\Sqr{0}{1}\HDom{0}{0}\VDom{1}{1}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\HDom{0}{0}\HDom{0}{1}\Sqr{1}{2}\Sqr{0}{2}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\HDom{0}{0}\HDom{0}{2}\Sqr{1}{1}\Sqr{0}{1}
+\end{board}\hspace{0.5cm}
+\begin{board}{2}
+\HDom{0}{2}\HDom{0}{1}\Sqr{1}{0}\Sqr{0}{0}
+\end{board}}
+
+\caption{The 13 vertical-fault-free tilings of a $3\times2$ rectangle.}
+\end{figure}
+\pause
+Therefore $U_2=0$ and $V_2=13$.
+\end{frame}
+
+\begin{frame}
+    For both $n=3,4$, turns out there are two completely fault-free tilings each, so $U_3=U_4=2$. It is also known that $V_3=26$ and $V_4=66$ but we can show it later.
+
+\begin{figure}[ht]
+\centering
+% 3x3 (two)
+\scalebox{0.8}{
+\begin{board}{3}
+\VDom{0}{0}\HDom{0}{2}\Sqr{1}{1}\HDom{1}{0}\VDom{2}{1}
+\end{board}\hspace{0.5cm}
+\begin{board}{3}
+\HDom{0}{0}\VDom{2}{0}\Sqr{1}{1}\VDom{0}{1}\HDom{1}{2}
+\end{board}}\vspace{0.5cm}
+
+\scalebox{0.8}{
+\begin{board}{4}
+\VDom{0}{0}\Sqr{1}{0}\HDom{0}{2}\HDom{1}{1}\HDom{2}{0}\Sqr{2}{2}\VDom{3}{1}
+\end{board}\hspace{0.5cm}
+\begin{board}{4}
+\VDom{3}{0}\Sqr{2}{0}\HDom{2}{2}\HDom{1}{1}\HDom{0}{0}\Sqr{1}{2}\VDom{0}{1}
+\end{board}}
+\caption{Figure 5. Completely fault-free tilings for $3\times3$ and $3\times4$ boards.}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+    Now we consider three important issues for a fault-free tiling of a $3\times n$ board.
+
+    First, for a $3\times n$ tiling to be vertical-fault-free, there must not be any vertical dominoes
+in the middle of the board; they can only be at the beginning or end (if at all). As
+seen in the figure, using vertical dominos in the middle of a tiling will vertical faults
+(represented by dashed lines). 
+
+\pause
+\begin{figure}
+    \scalebox{0.7}{
+\centering
+\begin{tikzpicture}[line cap=round, line join=round, thick]
+
+% --- Panel 1: top horizontal domino left of the vertical domino ---
+\begin{scope}
+  % place vertical domino at column 1 (so it occupies x in [1,2])
+  \VDom{1}{0}
+  % place horizontal domino whose left cell is at column 0 (covers x in [0,2]) -> left-positioned top domino
+  \HDom{0}{2}
+
+  % optional little rounding / overlap look: draw a thin rounded rectangle to mimic screenshot top border
+  % (not required; left commented)
+  %\draw[rounded corners=2pt] (0,2) rectangle (2,3);
+
+  \refAndFaults
+
+  % dashed verticals around the central column (at x=1 and x=2)
+  \draw[dashed] (2.05,-0.5) -- (2.05,3.7);
+\end{scope}
+
+% --- Panel 2: top horizontal domino centered above the vertical domino ---
+\begin{scope}[xshift=4cm]
+  \VDom{1}{0}
+  % centered horizontal domino (left cell at column 1 -> covers x in [1,3])
+  \Sqr{1}{2}
+
+  \refAndFaults
+
+  % dashed verticals around the central column (at x=1 and x=2)
+  \draw[dashed] (0.95,-0.5) -- (0.95,3.7);
+  \draw[dashed] (2.05,-0.5) -- (2.05,3.7);
+\end{scope}
+
+% --- Panel 3: top horizontal domino right of the vertical domino ---
+\begin{scope}[xshift=8cm]
+  \VDom{1}{0}
+  % right-positioned top domino (left cell at column 2 -> covers x in [2,4])
+  \HDom{1}{2}
+
+  \refAndFaults
+
+  % dashed verticals around the central column (at x=1 and x=2)
+  \draw[dashed] (0.95,-0.5) -- (0.95,3.7);
+\end{scope}
+
+\end{tikzpicture}}
+\caption{Interior vertical dominos create interior vertical faults.}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}
+    Second, for a tiling to be horizontal-fault-free, then since there can not be vertical
+dominos in the middle we must instead have (unaligned) vertical dominos on the ends,
+as shown in the two diagrams in the figure.
+\pause \only<2>{\hypertarget{vert}{\hyperlink{back_1}{\beamergotobutton{+}}}}
+
+\begin{figure}[b]
+\centering
+\scalebox{0.7}{\begin{board}{5}
+  \VDom{0}{0}
+  \VDom{4}{1}
+  \HDom{0}{2}
+  \HDom{3}{0}
+
+  % center dots (middle row)
+  \node at (2.5,1.5) {$\cdots$};
+
+\end{board}
+\hspace{1cm}
+\begin{board}{5}
+  \VDom{0}{1}
+  \VDom{4}{0}
+  \HDom{3}{2}
+  \HDom{0}{0}
+
+  % center dots
+  \node at (2.5,1.5) {$\cdots$};
+
+\end{board}}
+
+\caption{Vertical dominos on each end are required for completely fault-free tilings.}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+    Finally, there are six recurring profiles which we will use to count tilings for $n\geq 3$,
+based on what happens when one tries to break the tiling, vertically, at position m for
+$1 \leq m \leq n - 1$. The figure illustrates the six profiles, which we arbitrarily label A through F.
+
+\begin{figure}[h]
+\centering
+
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{A}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{B}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{C}};
+\end{tikzpicture}
+}\vspace{0.5cm}
+
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \HDom{0}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{D}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (1.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{E}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.5}{
+\begin{tikzpicture}
+  \HDom{0}{1}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{F}};
+\end{tikzpicture}
+}
+
+\caption{Six profiles in which a tiling fails to have a vertical fault.}
+\end{figure}
+\end{frame}
+
+\section[Vertical fault-free tilings]{Vertical fault-free tilings}
+
+\begin{frame}
+    \vspace{0.5cm}
+    Now we determine the number of vertical fault-free tilings of a $3\times n$ board, denoted $V_n$, with the initial values $V_1=3$ and $V_2=13$.
+    \pause
+    First we define six different sequences $A_n$, $B_n$, $C_n$, $D_n$, $E_n$, and $F_n$ to denote the number of such tilings with the corresponding profile in the end.
+    \pause \\
+
+\begin{figure}
+\centering
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{2} \VDom{0}{0}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{2} \Sqr{0}{1} \Sqr{0}{0}    
+\end{board} \end{tikzpicture}}\hspace{1cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{2} \HDom{0}{0} \VDom{0}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{2} \HDom{0}{0} \Sqr{0}{1} \Sqr{0}{2}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{0} \HDom{0}{1} \Sqr{1}{0} \Sqr{0}{2} \HDom{1}{2}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\HDom{0}{0} \HDom{0}{1} \Sqr{0}{2} \HDom{1}{2}
+\end{board} \end{tikzpicture}}\vspace{0.5cm}
+
+\caption{$A_1=2,\;A_2=4$ and (flipped) $C_1=2,\;C_2=4$.}
+\end{figure}
+\pause
+
+\begin{figure}
+\centering
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{1} \Sqr{0}{2} \Sqr{0}{0}    
+\end{board} \end{tikzpicture}}\hspace{1cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \HDom{0}{2} \HDom{0}{0} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{2} \VDom{0}{1} \HDom{0}{0} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{0} \HDom{0}{2} \VDom{0}{0} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \Sqr{0}{2} \Sqr{1}{2} \HDom{0}{0} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \Sqr{0}{0} \Sqr{1}{0} \HDom{0}{2} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\vspace{0.5cm}
+
+\caption{$B_1 = 1,\; B_2 = 5$.}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}
+Now what about $D_n$, $E_n$, and $F_n$? We can see that for $n=1$, the profiles themselves are the only such tilings.
+\pause
+For $n=1$ and $n=2$ we observe that in order to prevent vertical faults, the terminal $D$, $E$, $F$ profiles have to come after $A$, $B$, $C$ profiles respectively, that is, we cannot place a square in the profiles.
+\pause
+\vspace{0.5cm}
+\begin{figure}[h]
+\centering
+
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{A}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{B}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{C}};
+\end{tikzpicture}
+}\vspace{0.5cm}
+
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \HDom{0}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{D}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (1.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{E}};
+\end{tikzpicture}
+}\hspace{1cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{1}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{F}};
+\end{tikzpicture}
+}
+
+\caption{Reminder of the six profiles}
+\end{figure}
+\end{frame}
+
+\begin{frame}
+
+\begin{figure}
+\centering
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{2} \VDom{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=3pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (1.0,-0.2);
+\HDom{1}{0} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{2} \Sqr{0}{1} \Sqr{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=3pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (1.0,-0.2);
+\HDom{1}{0} \HDom{1}{1} 
+\end{board} \end{tikzpicture}}\hspace{1cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{2} \HDom{0}{0} \VDom{0}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 3.0);
+  \draw[dashed,line width=3pt] ( 3.0,3.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{2} \HDom{0}{0} \Sqr{0}{1} \Sqr{0}{2}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 3.0);
+  \draw[dashed,line width=3pt] ( 3.0,3.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{0} \HDom{0}{1} \Sqr{1}{0} \Sqr{0}{2} \HDom{1}{2}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 3.0);
+  \draw[dashed,line width=3pt] ( 3.0,3.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\HDom{0}{0} \HDom{0}{1} \Sqr{0}{2} \HDom{1}{2}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 3.0);
+  \draw[dashed,line width=3pt] ( 3.0,3.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\vspace{0.5cm}
+
+\caption{$D_2=A_1=2,\;D_3=A_2=4$.}
+\end{figure}
+\pause
+
+\begin{figure}
+\centering
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{1} \Sqr{0}{2} \Sqr{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (1.0,-0.2);
+\HDom{1}{0} \HDom{1}{2}  
+\end{board} \end{tikzpicture}}\hspace{1cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \HDom{0}{2} \HDom{0}{0} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{2}  
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{2} \VDom{0}{1} \HDom{0}{0} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{2}  
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{0} \HDom{0}{2} \VDom{0}{0} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{2}  
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \Sqr{0}{2} \Sqr{1}{2} \HDom{0}{0} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{2}  
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{1} \Sqr{0}{0} \Sqr{1}{0} \HDom{0}{2} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+\HDom{2}{0} \HDom{2}{2}
+\end{board} \end{tikzpicture}}\vspace{0.5cm}
+
+\caption{$E_2=B_1 = 1,\; E_3=B_2 = 5$.}
+\end{figure}
+\pause
+
+\begin{figure}
+\centering
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{0} \VDom{0}{1}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (1.0,-0.2);
+\HDom{1}{2} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{1}
+\HDom{0}{0} \Sqr{0}{1} \Sqr{0}{2}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (1.0,-0.2);
+\HDom{1}{2} \HDom{1}{1}
+\end{board} \end{tikzpicture}}\hspace{1cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{0} \HDom{0}{2} \VDom{0}{0}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 3.0,1.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (2.0,-0.2);
+\HDom{2}{2} \HDom{2}{1} 
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{1}{1} \HDom{1}{0} \HDom{0}{2} \Sqr{0}{1} \Sqr{0}{0}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 3.0,1.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (2.0,-0.2);
+\HDom{2}{2} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\Sqr{0}{0} \HDom{0}{1} \Sqr{1}{2} \Sqr{0}{2} \HDom{1}{0}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 3.0,1.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (2.0,-0.2);
+\HDom{2}{2} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\hspace{0.3cm}
+\scalebox{0.3}{\begin{tikzpicture} \begin{board}{2}
+\HDom{0}{2} \HDom{0}{1} \Sqr{0}{0} \HDom{1}{0}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 3.0,1.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (2.0,-0.2);
+\HDom{2}{2} \HDom{2}{1}
+\end{board} \end{tikzpicture}}\vspace{0.5cm}
+
+\caption{Similarly, $F_2=C_1=2,\;F_3=C_2=4$.}
+\end{figure}
+
+
+\end{frame}
+
+\begin{frame}
+    We also see that $$D_{n+1} = A_n, \quad E_{n+1}=B_n, \quad F_{n+1}=C_n,\, \forall n\in\mathbb{N}.$$
+    \pause
+    Now we can also find recurrences between $A_n$, $B_n$, and $C_n$. Consider a tiling ending with profile $A$.
+    \begin{figure}
+        \scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{A}};
+\end{tikzpicture}}   
+    \end{figure}
+    \only<3>{\hypertarget{profile}{\hyperlink{back_2}{\beamergotobutton{+}}}}
+    \pause 
+
+    Notice this profile can follow the following three profiles: 
+    
+    \begin{figure}
+        \scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{1} \Sqr{1}{0} \HDom{1}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{B}};
+\end{tikzpicture}
+}\hspace{0.5cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0} \Sqr{1}{1} \HDom{1}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{C}};
+\end{tikzpicture}
+}\hspace{0.5cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0} \HDom{0}{1} \HDom{1}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.5, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.5, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=2.0pt] ( 2.0,2.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=2.0pt] ( 1.0,0.0) -- (1.0,-0.2);
+  % label
+  \node[anchor=west] at (-1.0,1.5) {\Large\textbf{D}};
+\end{tikzpicture}}
+\caption{Three possible profiles before an $A$ profile.}
+    \end{figure}
+
+\end{frame}
+
+\begin{frame}
+    Therefore we obtain the following recursion: $A_{n+1}=B_n +C_n +D_n$.
+    \pause \\
+    And by similar drawing arguments we can come up with the following set of recursions:\\
+    \begin{equation}{\label{eq:1}}
+    \begin{aligned}
+        A_{n+1}&= B_n +C_n +D_n     & D_{n+1}&=A_n \\
+        B_{n+1}&= A_n +C_n +E_n     & E_{n+1}&=B_n \\
+        C_{n+1}&= A_n +B_n +F_n     & F_{n+1}&=C_n
+    \end{aligned}    
+    \end{equation}
+    \pause 
+
+    By substitution we obtain the following three recursions:
+    \begin{equation}{\label{eq:2}}
+    \begin{aligned}
+        A_{n+1}&= B_n +C_n +A_{n-1} \\
+        B_{n+1}&= A_n +C_n +B_{n-1} \\
+        C_{n+1}&= A_n +B_n +C_{n-1}
+    \end{aligned}    
+    \end{equation}
+\end{frame}
+
+\begin{frame}
+    \begin{lemma}
+        The sequences $A_n$, $B_n$, $C_n$ given by recurrences (\ref{eq:2}) and previously obtained initial values,
+        all satisfy the fourth order recurrence $(1,4,-1,-1)$, i.e. for $n\geq 5$, are given by 
+        \begin{equation}{\label{eq:3}}
+            \begin{aligned}
+                A_n = A_{n-1}+ 4A_{n-2}-A_{n-3}-A_{n-4}\\
+                B_n = B_{n-1}+ 4B_{n-2}-B_{n-3}-B_{n-4}\\
+                C_n = C_{n-1}+ 4C_{n-2}-C_{n-3}-C_{n-4}
+            \end{aligned}
+        \end{equation}
+    \end{lemma}
+    \pause 
+    \begin{proof}
+        Simple enough to be left as an exercise.
+    \end{proof}
+    With all this in our hands, we can calculate $V_n$, the number of vertical fault-free tilings.
+\end{frame}
+
+\begin{frame}
+    \begin{lemma}
+For $n\ge 3$ we have
+\[ V_n = 2A_{n-1} + B_{n-1} + 2C_{n-1} + A_{n-2} + B_{n-2} + C_{n-2}. \]
+    \end{lemma}
+    \begin{proofs}
+We will first establish that for $n\ge3$,
+        \begin{equation}\label{eq:4}
+        V_n = 2A_{n-1} + B_{n-1} + 2C_{n-1} + D_{n-1} + E_{n-1} + F_{n-1}.
+        \end{equation}
+        \pause
+To see this, we imagine a vertical-fault-free tiling of the entire length of a $3\times n$ rectangle (with $n\ge 3$), and we separate it into cases based on how many horizontal dominos are at the right-hand end of the rectangle.\pause We can not have three horizontal dominos (as then the tiling would have a vertical fault at $n-2$), nor can we have zero horizontal dominos (as then the tiling would have a vertical fault at $n-1$), and so there must be either one or two horizontal dominos.
+\end{proofs}
+\end{frame}
+
+\begin{frame}
+    \begin{proofs}[\proofname\ (Cont.)]
+        
+Suppose there is one horizontal domino at the far right-hand side, and suppose it is located in the upper right corner.\pause The figure shows that the number of such tilings is $2A_{n-1}$, since there could be either two stacked squares, or a single vertical domino, below the horizontal domino and so we have to double the number of tilings in profile $A_{n-1}$.
+\begin{figure}
+    \scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{2} \VDom{1}{0}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.0, 0.0);
+\end{tikzpicture}
+}\hspace{0.5cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{2} \Sqr{1}{0} \Sqr{1}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.0, 0.0);
+\end{tikzpicture}}
+
+\caption{Vertical fault-free tiling ending with profile $A$.}
+\end{figure}
+    \end{proofs}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[\proofname\ (Cont.)]
+    \begin{figure}
+    \scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0} \VDom{1}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.0, 0.0);
+\end{tikzpicture}
+}\hspace{0.5cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{0} \Sqr{1}{2} \Sqr{1}{1}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.0, 0.0);
+\end{tikzpicture}}\hspace{0.5cm}
+\scalebox{0.4}{
+\begin{tikzpicture}
+  \HDom{0}{1} \Sqr{1}{0} \Sqr{1}{2}
+  \draw[dashed,line width=0.8pt] (-1.5,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=0.8pt] (-1.5,0.0) -- (2.0, 0.0);
+\end{tikzpicture}}
+
+\caption{Vertical fault-free tiling ending with profiles $C$ (two) and $B$ (one).}
+\end{figure}  
+\pause  
+Using similar diagrams, it is not hard to show that a horizontal domino at the far-right side in the middle gives $B_{n-1}$ ways to tile the rectangle, a horizontal domino in the bottom right corner has $2C_{n-1}$ tilings, and so on. This gives us equation (\ref{eq:4}).
+
+We can now use the last three equations in (\ref{eq:1}) to replace the $D_{n-1},E_{n-1},F_{n-1}$ with $A_{n-2},B_{n-2},C_{n-2}$ respectively, and so equation (\ref{eq:4}) becomes the claimed formula.        
+    \end{proof}
+\end{frame}
+
+
+\begin{frame}
+   \begin{theorem}
+    Let $V_n$ be the number of vertical fault-free tilings of a $3\times n$ board with dominos and squares. Then,
+        \begin{itemize}
+        \item[1.] The first six values of $V_n$ starting at $n=1$ are $3$, $13$, $26$, $66$, $154$, and $380$.
+        \item[2.] For $n\geq 7$, we have $V_n = V_{n-1}+4V_{n-2}-V_{n-3}-V_{n-4}$.
+        \end{itemize}
+    \end{theorem}
+\pause
+\begin{proof}
+    Simple manipulations of results already obtained. 
+\end{proof}
+
+Also note that this is the sequence \href{https://oeis.org/A335747}{A335747}.
+\end{frame}
+
+\section[Completely fault-free tilings]{Completely fault-free tilings}
+
+\begin{frame}
+    Finally we will look that the numbe of completely fault-free tilings of a $3\times n$ board, denoted $U_n$. We already know some initial values of the sequence:
+    $U_1=U_2 = 0$, and $U_3=U_4=2$.
+    \pause
+    Firstly we notice that for a tiling to be horizontal fault-free, there must be two vertical tiles at the beginning and in the end in one of the follwing ways, as we have observed: \only<2>{\hypertarget{back_1}{\hyperlink{vert}{\beamergotobutton{+}}}}
+    \begin{figure}[b]
+\centering
+\scalebox{0.7}{\begin{board}{5}
+  \VDom{0}{0}
+  \VDom{4}{1}
+  \HDom{0}{2}
+  \HDom{3}{0}
+
+  % center dots (middle row)
+  \node at (2.5,1.5) {$\cdots$};
+
+\end{board}
+\hspace{1cm}
+\begin{board}{5}
+  \VDom{0}{1}
+  \VDom{4}{0}
+  \HDom{3}{2}
+  \HDom{0}{0}
+
+  % center dots
+  \node at (2.5,1.5) {$\cdots$};
+
+\end{board}}
+
+\caption{Vertical dominos on each end are required for completely fault-free tilings.}
+\end{figure}
+\pause
+And one must observe that the number of tilings in both cases is the same. So we only concentrate on the tilings of the type drawn on left, denoted $T_n$,
+with the initial values $T_1=T_2=0$ and $T_3=T_4=1$.
+\end{frame}
+
+\begin{frame}
+    But this is very easy to figure out! \\
+    \only<1>{\hypertarget{back_2}{\hyperlink{profile}{\beamergotobutton{+}}}} Recall that we only need to consider last stages of the tiling to deduce the recurrences for $A_n$, $B_n$, $C_n$, etc.
+    \pause\\
+    Therefore we analogously define the sequences $A'_n$, $B'_n$,\dots, $F'_n$ to denote the number of fault-free tilings with a verticle tile on the bottom-left corner which end with the corresponding profles $A$, $B$,\dots, $F$ respectively.
+    \pause And by the previous argument we see that $A'_n$, $B'_n$, and $C'_n$ satisfy the same recurrences.
+    \begin{equation}{\label{eq:5}}
+    \begin{aligned}
+        A'_{n+1}&= B'_n +C'_n +A'_{n-1} \\
+        B'_{n+1}&= A'_n +C'_n +B'_{n-1} \\
+        C'_{n+1}&= A'_n +B'_n +C'_{n-1}
+    \end{aligned}    
+    \end{equation}
+    \pause
+    We also observe that $T_n=C'_{n-1}$, so $T_n$ follows the same fourth order recurrence as $C'_n$, only with altered initial values. 
+\end{frame}
+
+\begin{frame}
+    Now the only remaining work is to determine the initial values\pause, which are clear from the following diagram:
+    \begin{figure}
+\scalebox{0.4}{\begin{tikzpicture}
+\HDom{0}{2} \VDom{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 3.0);
+  \draw[dashed,line width=3pt] ( 1.0,3.0) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (1.0,-0.2);
+ \node[anchor=south] at (1,-1.5) {\huge{$A'_1=1$}};
+\end{tikzpicture}}\hspace{0.5cm}
+\scalebox{0.4}{\begin{tikzpicture}
+\HDom{0}{2} \VDom{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 2.0);
+  \draw[dashed,line width=3pt] ( 1.0,2.0) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (1.0,-0.2);
+  \node[anchor=south] at (1,-1.5) {\huge{$B'_1=0$}};
+  \crossout{1.25}{1.5}
+\end{tikzpicture}}\hspace{0.5cm}
+\scalebox{0.4}{\begin{tikzpicture} 
+\HDom{0}{2} \VDom{0}{0}
+  \draw[dashed,line width=3pt] ( 1.0,3.2) -- (1.0, 1.0);
+  \draw[dashed,line width=3pt] ( 1.0,1.0) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (2.0, 0.0);
+  \draw[dashed,line width=3pt] ( 1.0,0.0) -- (1.0,-0.2);
+  \node[anchor=south] at (1,-1.5) {\huge{$C'_1=0$}};
+  \crossout{1.25}{0.5}
+\end{tikzpicture}}\hspace{1cm}
+\scalebox{0.4}{\begin{tikzpicture}
+\HDom{1}{2} \VDom{0}{0} 
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 3.0);
+  \draw[dashed,line width=3pt] ( 2.0,3.0) -- (3.0, 3.0);
+  \draw[dashed,line width=3pt] ( 3.0,3.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (2.0,-0.2);
+  \node[anchor=south] at (1.5,-1.5) {\huge{$A'_2=0$}};
+  \crossout{1.25}{1.75}
+\end{tikzpicture}}\hspace{0.5cm}
+\scalebox{0.4}{\begin{tikzpicture} 
+\Sqr{1}{0} \HDom{0}{2} \VDom{0}{0} \HDom{1}{1}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 2.0);
+  \draw[dashed,line width=3pt] ( 2.0,2.0) -- (3.0, 2.0);
+  \draw[dashed,line width=3pt] ( 3.0,2.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (2.0,-0.2);
+  \node[anchor=south] at (1.5,-1.5) {\huge{$B'_2=1$}};
+\end{tikzpicture}}\hspace{0.5cm}
+\scalebox{0.4}{\begin{tikzpicture} 
+\HDom{0}{2} \VDom{0}{0} \Sqr{1}{1} \HDom{1}{0}
+  \draw[dashed,line width=3pt] ( 2.0,3.2) -- (2.0, 1.0);
+  \draw[dashed,line width=3pt] ( 3.0,1.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,1.0) -- (3.0, 1.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (3.0, 0.0);
+  \draw[dashed,line width=3pt] ( 2.0,0.0) -- (2.0,-0.2);
+  \node[anchor=south] at (1.5,-1.5) {\huge{$C'_2=1$}};
+\end{tikzpicture}}
+\caption{Initial values of $A'_n$, $B'_n$, and $C'_n$.}
+    \end{figure}
+    \pause
+    From these initial values and the recurrence, we see that the first six values of $C'_n$ are $0$, $1$, $1$, $5$, $8$, and $26$. \pause
+    So the first seven values for $T_n$ are $0$, $0$, $1$, $1$, $5$, $8$, and $26$, and for $n\geq 5$, we also see that $T_n$ satisfies the same recurrence
+    $$T_n = T_{n-1}+ 4T_{n-2}-T_{n-3}-T_{n-4}.$$ Further, since $U_n=2T_n$, we have proved the following concluding theorem:
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}
+    Let $U_n$ be the number of completely fault-free tilings of a $3\times n$ board with dominos and squares. Then,
+        \begin{itemize}
+        \item[1.] The first seven values of $U_n$ starting at $n=1$ are $0$, $0$, $2$, $2$, $10$, $16$, and $52$.
+        \item[2.] For $n\geq 5$, we have $U_n = U_{n-1}+4U_{n-2}-U_{n-3}-U_{n-4}$.
+        \end{itemize}
+    \end{theorem}
+    This is the sequence \href{https://oeis.org/A334396}{A334396}.\pause \textbf{ Some weird facts:}\\
+    \begin{enumerate}
+        \item[1.] The sequence $T_n$ is exactly \href{https://oeis.org/A112577}{A112577}, the sequence of "\textit{a Chebyshev-related transform of the Jacobsthal numbers.}" (whatever that is!)
+        \item[2.] It is somewhat surprising that $U_n$ and $V_n$ follow the exact same recurrence, and there should perhaps be a more intuitive geometric reason behind it. Readers are invited to find it out!
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}
+    Here are some bonus diagrams that show some non-trivial values of $U_n$:
+    \begin{figure}
+\scalebox{0.4}{\begin{board}{5}
+\VDom{0}{0} \VDom{4}{1} \HDom{0}{2} \HDom{3}{0} \HDom{1}{0} \HDom{1}{1} \HDom{2}{2} \Sqr{3}{1}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{board}{5}
+\VDom{0}{0} \VDom{4}{1} \HDom{0}{2} \HDom{3}{0} \HDom{1}{0} \HDom{2}{1} \HDom{2}{2} \Sqr{1}{1}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{board}{5}
+\VDom{0}{0} \VDom{4}{1} \HDom{0}{2} \HDom{3}{0} \Sqr{1}{0} \Sqr{2}{0} \HDom{1}{1} \HDom{2}{2} \Sqr{3}{1}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{board}{5}
+\VDom{0}{0} \VDom{4}{1} \HDom{0}{2} \HDom{3}{0} \Sqr{1}{1} \Sqr{2}{1} \HDom{1}{0} \HDom{2}{2} \Sqr{3}{1}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.4}{\begin{board}{5}
+\VDom{0}{0} \VDom{4}{1} \HDom{0}{2} \HDom{3}{0} \Sqr{2}{2} \Sqr{3}{2} \HDom{1}{0} \HDom{2}{1} \Sqr{1}{1}
+\end{board}}\hspace{0.3cm}
+\caption{$T_5=5$ and $U_5=10$.}
+    \end{figure}
+    \pause
+    \begin{figure}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{1}{0} \HDom{1}{1} \HDom{3}{1} \Sqr{3}{0} \HDom{2}{2} \Sqr{4}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{2}{0} \HDom{1}{1} \HDom{3}{1} \Sqr{1}{0} \HDom{3}{2} \Sqr{2}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{2}{0} \HDom{1}{1} \HDom{3}{1} \Sqr{1}{0} \HDom{2}{2} \Sqr{4}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{2}{0} \HDom{1}{1} \HDom{3}{1} \Sqr{1}{0} \Sqr{2}{2} \Sqr{3}{2} \Sqr{4}{2}
+\end{board}}\vspace{0.5cm}
+
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{2}{0} \HDom{1}{1} \Sqr{3}{1} \Sqr{4}{1} \Sqr{1}{0} \HDom{3}{2} \Sqr{2}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{1}{0} \HDom{3}{1} \Sqr{1}{1} \Sqr{2}{1} \Sqr{3}{0} \HDom{2}{2} \Sqr{4}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \HDom{1}{0} \HDom{2}{1} \Sqr{1}{1} \Sqr{4}{1} \Sqr{3}{0} \HDom{3}{2} \Sqr{2}{2}
+\end{board}}\hspace{0.3cm}
+\scalebox{0.43}{\begin{board}{6}
+\VDom{0}{0} \VDom{5}{1} \HDom{0}{2} \HDom{4}{0} \Sqr{2}{0} \Sqr{3}{0} \HDom{1}{1} \HDom{3}{1} \Sqr{1}{0} \HDom{2}{2} \Sqr{4}{2}
+\end{board}}
+        \caption{$T_6=8$ and $U_6=16$.}
+    \end{figure}
+\end{frame}
+
+\section[Conclusion]{Conclusion}
+\begin{frame}
+    \centering\Huge{\textbf{Questions?}}
+\end{frame}
+
+\end{document}

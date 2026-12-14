@@ -1,0 +1,46 @@
+\usetheme[colortheme = paper, background=dark, block=fill, progressbar=foot]{moloch}
+\usefonttheme{serif}
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{caption}[numbered]
+
+%packages
+\usepackage{mathtools}       
+\usepackage{bm}              
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\tikzset{short/.style={}}
+\usetikzlibrary{decorations.markings,arrows}
+\usetikzlibrary{calc,shapes.multipart,decorations.pathreplacing}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\usepackage{graphicx}
+\usepackage{svg}
+\usetikzlibrary{matrix}
+\usepackage{animate}
+\addbibresource{references.bib}
+\graphicspath{ {image/} }
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+% Source - https://tex.stackexchange.com/a/3571
+% Posted by ofer
+% Retrieved 2026-11-23, License - CC BY-SA 2.5
+
+\usepackage{hyperref}
+\hypersetup{citecolor=DeepPink4}
+\hypersetup{linkcolor=DarkRed}
+\hypersetup{urlcolor=DarkBlue}
+
+\makeatletter
+\newenvironment<>{proofs}[1][\proofname]{%
+    \par
+    \def\insertproofname{#1\@addpunct{.}}%
+    \usebeamertemplate{proof begin}#2}
+  {\usebeamertemplate{proof end}}
+\makeatother
+
+\molochcolors{
+  standout fg = normal text.fg,
+  standout bg = normal text.bg
+}

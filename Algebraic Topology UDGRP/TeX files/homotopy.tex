@@ -1,0 +1,585 @@
+\documentclass[10pt,handout]{beamer}
+\usetheme[colortheme = paper, background=dark, block=fill, progressbar=foot]{moloch}
+\usefonttheme{serif}
+
+%packages
+\usepackage[T1]{fontenc}
+\usepackage{mlmodern}
+\usepackage{mathtools}
+\usepackage{thmtools}   
+\usepackage{bm}              
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\tikzset{short/.style={}}
+\usetikzlibrary{decorations.markings,arrows}
+\usetikzlibrary{calc,shapes.multipart,decorations.pathreplacing}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\usepackage{graphicx}
+\usepackage{svg}
+\usetikzlibrary{matrix}
+\usepackage{animate}
+\addbibresource{references.bib}
+\graphicspath{ {image/} }
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{proposition}
+\newtheorem{remark}{Remark}
+% Source - https://tex.stackexchange.com/a/3571
+% Posted by ofer
+% Retrieved 2026-11-23, License - CC BY-SA 2.5
+
+\usepackage{hyperref}
+\hypersetup{citecolor=DeepPink4}
+\hypersetup{linkcolor=DarkRed}
+\hypersetup{urlcolor=DarkBlue}
+
+\makeatletter
+\newenvironment<>{proofs}[1][\proofname]{%
+    \par
+    \def\insertproofname{#1\@addpunct{.}}%
+    \usebeamertemplate{proof begin}#2}
+  {\usebeamertemplate{proof end}}
+\makeatother
+
+\molochcolors{
+  standout fg = normal text.fg,
+  standout bg = normal text.bg
+}
+
+\title {Homotopy}
+\subtitle{\texttt{Algebraic Topology | UDGRP Winter 2026}}
+\date{\today}
+
+\begin{document}
+\maketitle 
+\newpage
+\begin{frame}
+\frametitle{Contents}
+\tableofcontents
+\end{frame}
+\newpage
+
+
+
+
+
+
+\section{Homotopy}
+
+
+
+\begin{frame}
+\frametitle{Continuous Deformations}
+The working method of homotopy is to start with an object, deform it continuously over time, and get new object at the end.\pause
+\begin{columns}
+\column{0.5\textwidth}
+Time is $[0,1]$.
+For now the "objects" we deform are going to be continuous maps. We deform spaces by deforming the identity map on the space.
+\column{0.5 \textwidth}
+\begin{figure}
+\centering
+\includegraphics[scale=0.1]{homotopy.png}
+\caption{Continuous deformation}
+\label{fig1}
+\end{figure}
+\end{columns}
+\pause
+Using this idea we naturally define the notion of homotopy.
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Defining Homotopy}
+\begin{definition}[Homotopy between maps]
+Given continuous maps $f,g:X\to Y$, a \textit{homotopy} from $f$ to $g$ is a continuous map $H: X\times I\to Y$ such that $H(-,0)=f$ and $H(-,1)=g$.
+\end{definition}
+\pause
+\begin{definition}[Homotopic maps]
+Two continuous maps $f,g:X\to Y$ are \textit{homotopic}, denoted $f\simeq g$, if there is a homotopy from $f$ to $g$.
+\end{definition}
+\pause
+\begin{proposition}
+The relation of being homotopic is an equivalence relation on \visible<4>{$\mathrm{Hom}_\mathsf{Top}(X,Y)$,} the set of continuous maps $X\to Y$.
+\end{proposition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Properties of Homotopy}
+\begin{proposition}
+The relation of being homotopic is an equivalence relation on $\mathrm{Hom}_\mathsf{Top}(X,Y)$, the set of continuous maps $X\to Y$.
+\end{proposition}
+\pause
+\begin{proof}[Proof Sketch]
+\begin{enumerate}
+\item \textit{Reflexivity.} Define the constant homotopy. \pause Comes from the existence of $[0,1]\to \{\ast\}$.\pause
+\item \textit{Symmetry.} Define the reverse homotopy. \pause Comes from the reverse map $t\mapsto 1-t$.\pause
+\item \textit{Transitivity.} Define the concatenation of two homotopies. \pause Comes from the map $[0,1]\to [0,1]\oplus [0,1]$.\pause
+\end{enumerate}
+\end{proof}
+\pause
+\begin{proposition}
+Given $f_1,f_2 :X\to Y$, if $f_1\simeq f_2$, then for all $g:Z\to X$ and $h:Y\to Z'$, we have $h\circ f_1\simeq h\circ f_2$ and $f_1\circ g\simeq f_2\circ g$.
+\end{proposition}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Topological Categories}
+
+
+\begin{frame}
+\frametitle{$\mathsf{Top}$ and $\mathsf{hTop}$}
+The category of topological spaces and continuous maps is denoted $\mathsf{Top}$.\pause
+\vspace{.5cm}
+
+Since homotopy ($\simeq$) is a congruence, we can form the quotient category $\mathsf{Top}/{\simeq}$. This is $\mathsf{hTop}$, the \textit{homotopy category of topological spaces}.\pause The objects are topological spaces and arrows are homotopy classes of continuous maps.\pause
+\vspace{.5cm}
+
+Isomorphism in this category is known as \textit{homotopy equivalence}. Concretely, two spaces $X$ and $Y$ are homotopy equivalent if there is $f:X\to Y$ and $g: Y\to X$ such that\only<4|handout:0>{...} \pause
+$g\circ f\simeq \mathrm{id}_X$ and $f\circ g\simeq \mathrm{id}_Y$.
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Topological Pairs}
+A \textit{topological pair} is $(X,A)$ where $A\subseteq X$ is given the subspace topology. A map $f:(X,A)\to (Y,B)$ of topological pairs is a continuous map $f:X\to Y$ such that $f(A)\subseteq B$. \pause Topological pairs form a category denoted $\mathsf{Top}^2$. \pause
+
+\vspace{.5cm}
+A homotopy is taken to be a map from $(X,A)\times I := (X\times I, A\times I)$. This leads to the similar construction of the homotopy category of topological pairs: $\mathsf{hTop}^2$. \pause
+
+\vspace{.5cm}
+A special case of a topological pair is a \textit{pointed space} where the subspace is taken to be a point, and the arrows are base-point preserving maps i.e. $f: X\to Y$ continuous with $f(x)=y$ is an arrow $f: (X,x)\to (Y,y)$. This is denoted $\mathsf{Top}_\ast$. \pause
+
+\vspace{.5cm}
+Notice that this is just the coslice category $\{\ast\}/\mathsf{Top}$.
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Homotopy in $\mathsf{Top}_\ast$}
+\begin{definition}[Relative Homotopy]
+Given a topological pair $(X,A)$ and $f,g: X\to Y$ such that $f\vert_A = g\vert_A$, a \textit{homotopy relative to $A$} is a continuous map $H: X\times I\to Y$ such that $H(-,0)=f$, $H(-,1)=g$, and $H(-,t)\vert_A = f\vert_A = g\vert_A$ for all $t\in I$\only<1|handout:0>{.}\pause
+, denoted $f\simeq g \operatorname{rel} A$.
+\end{definition}
+\pause
+
+\vspace{.5cm}
+
+Given pointed spaces $(X,x_0)$ and $(Y,y_0)$, and pointed maps $f,g:X\to Y$, a \textit{pointed homotopy} from $f$ to $g$ is a homotopy $H: f\to g$ such that $H(x_0,t)=y_0$ for all $t\in I$.\pause When such a homotopy exists, $f$ and $g$ are called \textit{pointedly homotopic}, denoted $f\simeq_\ast g$.\pause
+\vspace{.5cm}
+
+You can show that $\simeq_\ast$ is a congruence on $\mathsf{Top}_\ast$ and the resulting homotopy category is denoted $\mathsf{hTop}_\ast$.
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Deformations and Retractions}
+
+\begin{frame}
+\frametitle{Deformation}
+
+\begin{definition}[Deformation]
+\begin{enumerate}
+\item Given a space $X$ and a subspace $A\subseteq X$, a \textit{deformation of $A$ in $X$} is a homotopy $H: A\times I\to X$ with $H(-,0)=\iota : A\hookrightarrow X$. \pause 
+\item If $H(A,1)\subseteq B$ then we say that \textit{$A$ is deformable into $B$ in $X$}.\pause
+\item We say that \textit{$X$ is deformable into $A$} if $X$ is deformable into $A$ \textit{in itself}\only<3|handout:0>{.}\pause
+, alternatively, if $\mathrm{id}_X\simeq f$ where $f(X)\subseteq A$. \pause In this case, $A$ is called a \textit{deformation} of $X$.
+\end{enumerate}
+\end{definition}
+\pause
+\begin{proposition}
+A subspace $A\subseteq X$ is a deformation of $X$ if and only if the inclusion $\iota: A\hookrightarrow X$ has a right homotopy inverse.
+\end{proposition}
+\pause
+\begin{proof}[Proof Sketch]
+Any map $f:X\to X$ with $\operatorname{im}(f)\subseteq A$ can be seen as $\iota \circ f$ where $f:X\to A$. Rest is trivial.
+\end{proof}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Retraction}
+
+\begin{definition}[Retraction]
+Given a space $X$ and a subspace $A\subseteq X$, a \textit{retraction} $r: X\to A$ is a left-inverse of the inclusion $\iota: A\hookrightarrow X$. \\ \pause
+
+Alternatively, a retraction is a map $r:X\to X$ such that $\operatorname{im}(r) = A$ and $r\vert_A = \mathrm{id}_A$.
+\end{definition}
+\pause
+
+\begin{columns}
+\column{0.5\textwidth}
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tikzpicture}
+\tikzstyle{every node}=[font=\fontsize{14.4pt}{18.7pt}\selectfont]
+\draw [fill={rgb,255:red,255; green,255; blue,255}, fill opacity=1] (13.5,-7.875) circle (0.125cm);
+\draw [line width=4pt] (13.5,-7.875) circle (2.5cm);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.75) -- (13.5,-5.375);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (16,-7.875);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (15.125,-6);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (11.75,-9.75);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (13.5,-10.375);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (11,-7.875);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (15.125,-9.75);
+\draw [-{Stealth[scale=1.5]}] (13.5,-7.875) -- (11.75,-6.125);
+\draw [-{Stealth[scale=1.5]}] (13.5,-1.25) -- (13.5,-5.375);
+\draw [-{Stealth[scale=1.5]}] (18.125,-3.125) -- (15.125,-6);
+\draw [-{Stealth[scale=1.5]}] (20.125,-7.875) -- (16,-7.875);
+\draw [-{Stealth[scale=1.5]}] (18.125,-12.5) -- (15.125,-9.75);
+\draw [-{Stealth[scale=1.5]}] (13.5,-14.5) -- (13.5,-10.375);
+\draw [-{Stealth[scale=1.5]}] (8.875,-12.5) -- (11.75,-9.75);
+\draw [-{Stealth[scale=1.5]}] (6.875,-7.875) -- (11,-7.875);
+\draw [-{Stealth[scale=1.5]}] (8.875,-3.25) -- (11.75,-6.125);
+\end{tikzpicture}
+}%
+\caption{Punctured Plane}
+\label{fig2}
+\end{figure}
+\pause
+\textbf{Question 1.} Explicitly define this retraction $\mathbb{R}^2\setminus\{0\} \to \mathbb{S}^1$.
+\pause
+\column{0.5 \textwidth}
+\begin{figure}
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tikzpicture}
+\tikzstyle{every node}=[font=\fontsize{14.4pt}{18.7pt}\selectfont]
+\draw [fill={rgb,255:red,130; green,130; blue,130}, fill opacity=1, line width=4pt] (13.375,-5.25) circle (3.875cm);
+\end{tikzpicture}
+}%
+\caption{Non-example}
+\label{fig3}
+\end{figure}
+For any $n\in \mathbb{N}$, $\partial \mathbb{D}^n$ is never a retract of $\mathbb{D}^n$. (\textit{Why?})
+\end{columns}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Weak Retraction}
+
+\begin{definition}[Weak Retraction]
+Given a space $X$ and a subspace $A\subseteq X$, a \textit{weak retraction} $r: X\to A$ is a left homotopy inverse of the inclusion $\iota: A\hookrightarrow X$. \pause 
+Alternatively, a weak retraction is a map $r:X\to A$ such that $r\circ \iota \simeq \mathrm{id}_A$.
+\end{definition}
+\pause
+
+\begin{columns}
+\column{0.5\textwidth}
+The \textit{comb space} $$ I\times \{0\}\cup \left[\{0\}\cup \left\{ \frac 1n \mid n\in \mathbb{N} \right\}\right]\times I  $$
+is a weak retract of $I^2$ which is not a retract.\pause
+\begin{figure}
+\includegraphics[scale=.15]{comb.png}
+\caption{Strictly Weak Retract}
+\label{fig4}
+\end{figure}
+\pause
+\column{0.5\textwidth}
+Clearly every retract is a weak retract, and we also see that not every weak retract is a retract. What conditions on $(X,A)$ guarantees the converse?\\ \pause
+
+[\textbf{Hint.} \textit{Homotopy Extension Property}.]
+\end{columns}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Deformation Retractions}
+\begin{definition}[Weak Deformation Retraction]
+Given a space $X$, a subspace $A\subseteq X$ is a \textit{weak deformation retract} of $X$ if the inclusion $A\hookrightarrow X$ is a homotopy equivalence\only<1|handout:0>{.}\pause , equivalently, if $X$ deforms into $A$ and $A$ is a weak retract of $X$. 
+\end{definition}
+\pause
+\begin{definition}[Deformation Retraction]
+Given a space $X$, a subspace $A\subseteq X$ is a \textit{deformation retract} of $X$ if $X$ deforms into $A$ and $A$ is a retract of $X$\only<3|handout:0>{.}\pause, equivalently, if the inclusion $A\hookrightarrow X$ is a homotopy equivalence and has a left inverse.
+\end{definition}
+\pause
+\begin{definition}[Strong Deformation Retraction]
+Given a space $X$, a subspace $A\subseteq X$ is a \textit{strong deformation retract} of $X$ if $A$ is a retract of $X$ (through $r:X\to A$) and $\mathrm{id}_X \simeq \iota r \operatorname{rel} A.$
+\end{definition}
+
+\textbf{Question 2.} Express these definitions in the form $$\exists\; \texttt{homotopy} \text{ with } \texttt{some properties}.$$ 
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Contractibility}
+\textbf{Question 3.} Observe that a space $X$ is path connected if and only if any two maps $1\to X$ are homotopic, equivalently, if any two constants maps (from any space) are homotopic. \pause
+
+\begin{definition}[Contractible Maps]
+A map $f:X\to Y$ is \textit{contractible} or \textit{nullhomotopic} if it is homotopic to some constant map.
+\end{definition}
+\pause
+\begin{definition}[Contractible Spaces]
+A space $X$ is \textit{contractible} if it is homotopic to the point space: $X\simeq 1$.
+\end{definition}
+\pause
+\begin{proposition}
+A space $X$ is contractible if and only if all maps $f: Y\to X$ are homotopic for any space $Y$.
+\end{proposition}
+\pause
+\begin{corollary}
+All maps to contractible spaces are contractible. \pause Contractible spaces are path connected.
+\end{corollary}
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}
+\frametitle{Image Credits}
+All pictures used in the slides are either collected from \textbf{human sources} or created using \textbf{human-made tools}.
+\vspace{1cm}
+\begin{itemize}
+\item Figure \ref{fig1} was taken from \href{https://commons.wikimedia.org/wiki/File:Homotopy_curves.png}{\texttt{wikimedia commons}}.
+\item Figure \ref{fig2} and \ref{fig3} were made in \href	{https://tikzmaker.com}{\texttt{tikzmaker}}.
+\item Figure \ref{fig4} was taken from \href{https://www.google.co.in/books/edition/Topology_of_Surfaces/AKghdMm5W-YC}{Kinsey's \textit{"Topology of Surfaces"}}.
+\end{itemize}
+\end{frame}
+
+
+
+
+\begin{frame}[standout]
+\textbf{\texttt{Questions?}}
+\end{frame}
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
